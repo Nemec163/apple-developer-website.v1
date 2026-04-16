@@ -6,8 +6,10 @@ import Image from "next/image";
 
 import { ContactForm } from "@/components/contact-form";
 import { CopyEmail } from "@/components/copy-email";
+import { Marquee } from "@/components/marquee";
 import { Reveal } from "@/components/reveal";
 import { SiteHeader } from "@/components/site-header";
+import { Spotlight } from "@/components/spotlight";
 import { CONTACT_EMAIL } from "@/lib/contact";
 
 const founderPhotoExtensions = ["jpg", "jpeg", "png", "webp", "avif"] as const;
@@ -23,26 +25,7 @@ function resolveFounderPhoto(): string | null {
   return null;
 }
 
-/* Lucide-style icons, stroke 1.6 */
 const icons = {
-  zap: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
-      <path d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  ),
-  users: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
-      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx="9" cy="7" r="4" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  ),
-  globe: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
-      <circle cx="12" cy="12" r="10" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  ),
   code: (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
       <path d="m16 18 6-6-6-6M8 6l-6 6 6 6" strokeLinecap="round" strokeLinejoin="round" />
@@ -79,25 +62,28 @@ const icons = {
   ),
 };
 
-const aboutFacts: Array<{
-  title: string;
+const aboutStats: Array<{
+  value: string;
+  label: string;
   description: string;
-  icon: ReactNode;
 }> = [
   {
-    icon: icons.zap,
-    title: "Independent studio",
-    description: "Founded 2023. Founder-led engagements, no agency overhead, no middlemen.",
+    value: "2023",
+    label: "Founded",
+    description:
+      "Independent studio, founder-led engagements with no agency overhead and no middlemen.",
   },
   {
-    icon: icons.users,
-    title: "Senior engineering",
-    description: "Direct code from senior engineers. No junior delegation, no offshore handoffs.",
+    value: "100%",
+    label: "Senior code",
+    description:
+      "Every commit written by senior engineers. No junior delegation. No offshore handoffs.",
   },
   {
-    icon: icons.globe,
-    title: "Remote-first",
-    description: "Async-first communication, weekly working increments, and clear ownership.",
+    value: "< 1d",
+    label: "Response",
+    description:
+      "Async-first communication, weekly working increments, and clear engineering ownership.",
   },
 ];
 
@@ -142,7 +128,7 @@ const services: Array<{
   },
 ];
 
-const capabilities = [
+const marqueeItems = [
   "TypeScript",
   "Next.js",
   "React",
@@ -208,7 +194,10 @@ export default function HomePage() {
             <div className="hero-glow hero-glow-a" />
             <div className="hero-glow hero-glow-b" />
             <div className="hero-grid-overlay" />
+            <div className="hero-noise" />
           </div>
+
+          <Spotlight />
 
           <div className="shell hero-shell">
             <div className="hero-grid">
@@ -216,75 +205,76 @@ export default function HomePage() {
                 <Reveal delay={0}>
                   <div className="status-pill">
                     <span className="status-dot" />
-                    <span>Est. 2023 · Accepting new engagements</span>
+                    <span>Accepting new engagements · Q2 2026</span>
                   </div>
                 </Reveal>
 
-                <Reveal delay={160}>
+                <Reveal delay={140}>
                   <h1 className="display-title">
-                    Software built with <span className="accent">senior craft</span>.
+                    Software built with{" "}
+                    <span className="accent">senior craft</span>,
+                    <br />
+                    not middlemen.
                   </h1>
                 </Reveal>
 
-                <Reveal delay={240}>
+                <Reveal delay={220}>
                   <p className="hero-lead">
-                    NMC is an independent studio building modern web platforms, mobile
+                    NMC is an independent studio shipping modern web platforms, mobile
                     applications, and AI-powered systems for product teams that value
                     precision over volume.
                   </p>
                 </Reveal>
 
-                <Reveal delay={320}>
+                <Reveal delay={300}>
                   <div className="hero-actions">
                     <a className="button button-primary" href="#contact">
                       Start a project
                       {icons.arrowRight}
                     </a>
-                    <a className="button button-secondary" href="#services">
-                      Explore services
+                    <a className="button button-ghost" href="#services">
+                      <span>View services</span>
+                      <span className="button-ghost-arrow">↓</span>
                     </a>
                   </div>
                 </Reveal>
-
-                <Reveal delay={400}>
-                  <dl className="hero-meta">
-                    <div>
-                      <dt>Founded</dt>
-                      <dd>2023</dd>
-                    </div>
-                    <div>
-                      <dt>Delivery</dt>
-                      <dd>Weekly</dd>
-                    </div>
-                    <div>
-                      <dt>Response</dt>
-                      <dd>&lt; 1 day</dd>
-                    </div>
-                  </dl>
-                </Reveal>
               </div>
 
-              <Reveal delay={200}>
-                <aside className="hero-panel" aria-label="Capabilities overview">
-                  <div className="hero-panel-inner">
-                    <div className="hero-panel-head">
-                      <span className="hero-panel-label">Capabilities</span>
-                      <span className="hero-panel-live">
-                        <span className="hero-panel-live-dot" />
-                        Available
-                      </span>
-                    </div>
-                    <ul className="hero-panel-list">
-                      {services.map((service) => (
-                        <li className="hero-panel-item" key={service.title}>
-                          <span className="hero-panel-icon">{service.icon}</span>
-                          <div>
-                            <h3>{service.title}</h3>
-                            <p>{service.description}</p>
-                          </div>
-                        </li>
-                      ))}
-                    </ul>
+              <Reveal delay={260}>
+                <aside className="hero-terminal" aria-label="Capabilities">
+                  <div className="hero-terminal-bar">
+                    <span className="hero-terminal-dots" aria-hidden="true">
+                      <span /> <span /> <span />
+                    </span>
+                    <span className="hero-terminal-title">nmc.studio — capabilities</span>
+                    <span className="hero-terminal-live">
+                      <span className="hero-terminal-live-dot" />
+                      live
+                    </span>
+                  </div>
+                  <ul className="hero-terminal-list">
+                    {services.map((service, index) => (
+                      <li className="hero-terminal-row" key={service.title}>
+                        <span className="hero-terminal-row-index">
+                          {String(index + 1).padStart(2, "0")}
+                        </span>
+                        <span className="hero-terminal-row-icon">{service.icon}</span>
+                        <span className="hero-terminal-row-text">
+                          <span className="hero-terminal-row-title">{service.title}</span>
+                          <span className="hero-terminal-row-tags">
+                            {service.tags.join(" · ")}
+                          </span>
+                        </span>
+                        <span className="hero-terminal-row-status">
+                          <span className="hero-terminal-row-dot" />
+                          ready
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="hero-terminal-footer">
+                    <span>$ nmc deploy --production</span>
+                    <span className="hero-terminal-caret" aria-hidden="true" />
                   </div>
                 </aside>
               </Reveal>
@@ -292,7 +282,11 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="section section-muted" id="about">
+        <Reveal>
+          <Marquee items={marqueeItems} label="Working stack" />
+        </Reveal>
+
+        <section className="section" id="about">
           <div className="shell">
             <Reveal>
               <header className="section-head">
@@ -300,7 +294,9 @@ export default function HomePage() {
                   <span className="section-label-dot" /> About
                 </p>
                 <h2 className="section-title">
-                  A small studio with the taste of a senior team.
+                  A small studio
+                  <br />
+                  with a <span className="accent">senior team&apos;s taste</span>.
                 </h2>
                 <p className="section-lede">
                   NMC is an independent software development studio — from early product
@@ -310,13 +306,13 @@ export default function HomePage() {
               </header>
             </Reveal>
 
-            <div className="fact-grid">
-              {aboutFacts.map((fact, index) => (
-                <Reveal delay={index * 80} key={fact.title}>
-                  <article className="panel fact-card">
-                    <span className="fact-card-mark">{fact.icon}</span>
-                    <h3>{fact.title}</h3>
-                    <p>{fact.description}</p>
+            <div className="stat-grid">
+              {aboutStats.map((stat, index) => (
+                <Reveal delay={index * 90} key={stat.label}>
+                  <article className="stat-card">
+                    <div className="stat-value">{stat.value}</div>
+                    <p className="stat-label">{stat.label}</p>
+                    <p className="stat-description">{stat.description}</p>
                   </article>
                 </Reveal>
               ))}
@@ -324,7 +320,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="section" id="services">
+        <section className="section section-muted" id="services">
           <div className="shell">
             <Reveal>
               <header className="section-head">
@@ -334,7 +330,7 @@ export default function HomePage() {
                 <h2 className="section-title">What we build.</h2>
                 <p className="section-lede">
                   Four focused practices. Each one run by senior engineers, shipped as
-                  production-ready systems, not demos.
+                  production-ready systems — not demos.
                 </p>
               </header>
             </Reveal>
@@ -342,16 +338,22 @@ export default function HomePage() {
             <div className="service-grid">
               {services.map((service, index) => (
                 <Reveal delay={index * 80} key={service.title}>
-                  <article className="panel service-card">
-                    <span className="service-card-icon">{service.icon}</span>
-                    <span className="card-index">{service.index}</span>
-                    <h3>{service.title}</h3>
-                    <p>{service.description}</p>
-                    <ul className="service-card-tags" aria-label={`${service.title} stack`}>
-                      {service.tags.map((tag) => (
-                        <li key={tag}>{tag}</li>
-                      ))}
-                    </ul>
+                  <article className="service-card">
+                    <div className="service-card-border" aria-hidden="true" />
+                    <div className="service-card-inner">
+                      <span className="service-card-icon">{service.icon}</span>
+                      <span className="card-index">{service.index}</span>
+                      <h3>{service.title}</h3>
+                      <p>{service.description}</p>
+                      <ul
+                        className="service-card-tags"
+                        aria-label={`${service.title} stack`}
+                      >
+                        {service.tags.map((tag) => (
+                          <li key={tag}>{tag}</li>
+                        ))}
+                      </ul>
+                    </div>
                   </article>
                 </Reveal>
               ))}
@@ -359,38 +361,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="section section-border">
-          <div className="shell">
-            <div className="capabilities">
-              <Reveal>
-                <div className="capabilities-copy">
-                  <p className="section-label">
-                    <span className="section-label-dot" /> Stack
-                  </p>
-                  <h2 className="section-title" style={{ marginBottom: 16 }}>
-                    The tools we reach for.
-                  </h2>
-                  <p>
-                    A pragmatic stack — mainstream, well-supported, and proven at scale. We
-                    optimize for long-term maintainability.
-                  </p>
-                </div>
-              </Reveal>
-              <Reveal delay={120}>
-                <ul className="capabilities-cloud" role="list">
-                  {capabilities.map((item) => (
-                    <li key={item} className="capability-tag">
-                      <span className="capability-tag-dot" aria-hidden="true" />
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              </Reveal>
-            </div>
-          </div>
-        </section>
-
-        <section className="section section-muted" id="work">
+        <section className="section" id="work">
           <div className="shell">
             <Reveal>
               <header className="section-head">
@@ -410,7 +381,7 @@ export default function HomePage() {
               <div className="timeline-rail" aria-hidden="true" />
               <div className="timeline-grid">
                 {processSteps.map((step, index) => (
-                  <Reveal delay={index * 80} key={step.number}>
+                  <Reveal delay={index * 90} key={step.number}>
                     <article className="timeline-item">
                       <span className="timeline-dot" aria-hidden="true" />
                       <span className="timeline-number">{step.number}</span>
@@ -424,7 +395,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="section" id="founder">
+        <section className="section section-muted" id="founder">
           <div className="shell founder-grid">
             <Reveal>
               <figure
@@ -480,7 +451,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="section section-muted" id="contact">
+        <section className="section" id="contact">
           <div className="shell contact-grid">
             <Reveal>
               <div className="contact-copy">
@@ -499,25 +470,6 @@ export default function HomePage() {
                   </a>
                   <CopyEmail />
                 </div>
-
-                <dl className="contact-meta">
-                  <div className="contact-meta-item">
-                    <dt className="contact-meta-label">Response time</dt>
-                    <dd className="contact-meta-value">Within 1 business day</dd>
-                  </div>
-                  <div className="contact-meta-item">
-                    <dt className="contact-meta-label">Working hours</dt>
-                    <dd className="contact-meta-value">Mon – Fri · GMT+4</dd>
-                  </div>
-                  <div className="contact-meta-item">
-                    <dt className="contact-meta-label">Engagement</dt>
-                    <dd className="contact-meta-value">Remote, async-first</dd>
-                  </div>
-                  <div className="contact-meta-item">
-                    <dt className="contact-meta-label">Based in</dt>
-                    <dd className="contact-meta-value">Borjomi, Georgia</dd>
-                  </div>
-                </dl>
               </div>
             </Reveal>
 

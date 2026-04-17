@@ -1,6 +1,9 @@
 export const INQUIRY_OPTIONS = [
-  { value: "new_project", label: "New project" },
-  { value: "partnership", label: "Partnership" },
+  { value: "new_project", label: "New project from scratch" },
+  { value: "rebuild", label: "Rebuild / optimization of existing system" },
+  { value: "ai_automation", label: "AI automation" },
+  { value: "soc2_readiness", label: "SOC 2 readiness" },
+  { value: "consulting", label: "Consulting / architecture review" },
   { value: "general", label: "General" },
 ] as const;
 

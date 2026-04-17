@@ -8,15 +8,23 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
+    "motion:render:hero": "remotion render src/remotion/index.ts StudioHeroLoop public/motion/studio-hero-loop.mp4 --codec=h264",
+    "motion:still:hero": "remotion still src/remotion/index.ts StudioHeroLoop public/motion/studio-hero-loop-poster.png --frame=45",
+    "motion:render:signal": "remotion render src/remotion/index.ts StudioSignalLoop public/motion/studio-signal-loop.mp4 --codec=h264",
+    "motion:still:signal": "remotion still src/remotion/index.ts StudioSignalLoop public/motion/studio-signal-loop-poster.png --frame=45",
     "typecheck": "tsc --noEmit",
     "test": "node --experimental-strip-types --test tests/contact.test.ts"
   },
   "dependencies": {
+    "@phosphor-icons/react": "^2.1.10",
+    "framer-motion": "^12.38.0",
     "next": "16.2.4",
     "react": "19.2.5",
-    "react-dom": "19.2.5"
+    "react-dom": "19.2.5",
+    "remotion": "^4.0.448"
   },
   "devDependencies": {
+    "@remotion/cli": "^4.0.448",
     "@types/node": "25.6.0",
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",

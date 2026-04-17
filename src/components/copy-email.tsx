@@ -1,6 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+
+import { Check, CopySimple } from "@phosphor-icons/react";
 
 import { CONTACT_EMAIL } from "@/lib/contact";
 
@@ -10,6 +12,15 @@ type CopyEmailProps = {
 
 export function CopyEmail({ email = CONTACT_EMAIL }: CopyEmailProps) {
   const [copied, setCopied] = useState(false);
+  const timeoutRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timeoutRef.current) {
+        window.clearTimeout(timeoutRef.current);
+      }
+    };
+  }, []);
 
   async function handleCopy() {
     try {
@@ -20,7 +31,10 @@ export function CopyEmail({ email = CONTACT_EMAIL }: CopyEmailProps) {
 
       await navigator.clipboard.writeText(email);
       setCopied(true);
-      window.setTimeout(() => setCopied(false), 1600);
+      if (timeoutRef.current) {
+        window.clearTimeout(timeoutRef.current);
+      }
+      timeoutRef.current = window.setTimeout(() => setCopied(false), 1600);
     } catch {
       window.location.href = `mailto:${email}`;
     }
@@ -34,19 +48,12 @@ export function CopyEmail({ email = CONTACT_EMAIL }: CopyEmailProps) {
       onClick={handleCopy}
       type="button"
     >
-      <span className="copy-email-label">
-        {copied ? "Copied" : "Copy"}
-      </span>
+      <span className="copy-email-label">{copied ? "Copied" : "Copy email"}</span>
       <span className="copy-email-icon" aria-hidden="true">
         {copied ? (
-          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6">
-            <path d="M4 10.5l4 4 8-9" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
+          <Check size={16} weight="bold" />
         ) : (
-          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6">
-            <rect x="6" y="6" width="10" height="10" rx="2" />
-            <path d="M4 13V5a1 1 0 0 1 1-1h8" />
-          </svg>
+          <CopySimple size={16} weight="bold" />
         )}
       </span>
     </button>

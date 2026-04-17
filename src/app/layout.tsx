@@ -1,17 +1,17 @@
 import type { ReactNode } from "react";
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Inter } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 
 import { CONTACT_EMAIL } from "@/lib/contact";
 import "./globals.css";
 
-const inter = Inter({
+const geist = Geist({
   subsets: ["latin"],
   variable: "--font-body",
   display: "swap",
 });
 
-const geist = Geist({
+const geistDisplay = Geist({
   subsets: ["latin"],
   variable: "--font-display",
   display: "swap",
@@ -24,9 +24,9 @@ const geistMono = Geist_Mono({
 });
 
 const siteUrl = "https://nmc.wtf";
-const siteName = "NMC — Software Development Studio";
+const siteName = "NMC — Software, Mobile & AI Studio";
 const siteDescription =
-  "NMC is an independent software development studio building modern web platforms, mobile applications, backend systems, and AI-powered software for digital products and business workflows.";
+  "NMC is an independent software studio. We design, build and optimize web platforms, mobile apps, and AI automations for teams worldwide. 8 years of product engineering experience.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -43,11 +43,12 @@ export const metadata: Metadata = {
     "NMC",
     "software studio",
     "web development",
-    "mobile applications",
-    "AI integrations",
-    "backend systems",
-    "Next.js studio",
-    "Aleksandr Nemkov",
+    "mobile development",
+    "AI automation",
+    "SOC 2 readiness",
+    "business process automation",
+    "IT consulting",
+    "product engineering",
   ],
   alternates: { canonical: siteUrl },
   openGraph: {
@@ -79,7 +80,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   colorScheme: "dark",
-  themeColor: "#0b0b0c",
+  themeColor: "#060816",
   width: "device-width",
   initialScale: 1,
 };
@@ -99,14 +100,6 @@ const organizationJsonLd = {
     name: "Aleksandr Nemkov",
     jobTitle: "Founder & Software Engineer",
   },
-  address: {
-    "@type": "PostalAddress",
-    streetAddress: "N 31g, floor 0, office space N3, Meskheti str.",
-    addressLocality: "Borjomi",
-    addressRegion: "SJ",
-    postalCode: "1200",
-    addressCountry: "GE",
-  },
   sameAs: [] as string[],
   contactPoint: [
     {
@@ -117,11 +110,14 @@ const organizationJsonLd = {
     },
   ],
   knowsAbout: [
-    "Web development",
+    "Web applications",
     "Mobile applications",
-    "Backend systems",
-    "AI integrations",
-    "Managed mobile app distribution",
+    "AI automation",
+    "AI software",
+    "Business process automation",
+    "SOC 2 readiness",
+    "IT consulting",
+    "Product engineering",
   ],
 };
 
@@ -132,7 +128,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${inter.variable} ${geist.variable} ${geistMono.variable}`}>
+      <body className={`${geist.variable} ${geistDisplay.variable} ${geistMono.variable}`}>
         {children}
         <script
           type="application/ld+json"

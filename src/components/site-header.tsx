@@ -2,24 +2,47 @@
 
 import { useEffect, useState } from "react";
 
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { ArrowUpRight, List, X } from "@phosphor-icons/react";
+
+import { MagneticLink } from "@/components/magnetic-link";
+
 const navItems = [
-  ["About", "about"],
   ["Services", "services"],
-  ["Work", "work"],
-  ["Founder", "founder"],
+  ["Workflow", "workflow"],
+  ["AI & Automation", "ai"],
+  ["Why NMC", "why"],
+  ["FAQ", "faq"],
   ["Contact", "contact"],
 ] as const;
+
+const easing: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
 export function SiteHeader() {
   const [scrolled, setScrolled] = useState(false);
   const [active, setActive] = useState<string>("top");
   const [open, setOpen] = useState(false);
+  const shouldReduceMotion = useReducedMotion();
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    const sentinel = document.getElementById("top-sentinel");
+
+    if (!sentinel || !("IntersectionObserver" in window)) {
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setScrolled(!entry.isIntersecting);
+      },
+      {
+        threshold: 0,
+        rootMargin: "-96px 0px 0px 0px",
+      },
+    );
+
+    observer.observe(sentinel);
+    return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
@@ -50,6 +73,19 @@ export function SiteHeader() {
   }, []);
 
   useEffect(() => {
+    if (!open) {
+      return;
+    }
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [open]);
+
+  useEffect(() => {
     if (!open) return;
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") setOpen(false);
@@ -59,16 +95,17 @@ export function SiteHeader() {
   }, [open]);
 
   return (
-    <header className="site-header" data-scrolled={scrolled}>
+    <header className="site-header" data-open={open} data-scrolled={scrolled}>
       <div className="shell site-header-shell">
-        <a className="site-logo" href="#top" onClick={() => setOpen(false)}>
-          NMC
+        <a className="site-mark" href="#top" onClick={() => setOpen(false)}>
+          <span className="site-mark-word">NMC</span>
+          <span className="site-mark-meta">software studio</span>
         </a>
 
         <nav aria-label="Primary" className="site-nav">
           {navItems.map(([label, id]) => (
             <a
-              className="site-nav-link"
+              className="site-nav-link mono-link"
               data-active={active === id}
               href={`#${id}`}
               key={id}
@@ -76,63 +113,64 @@ export function SiteHeader() {
               {label}
             </a>
           ))}
-          <a className="button button-primary site-nav-cta" href="#contact">
-            Start a project
-            <svg aria-hidden="true" viewBox="0 0 16 16" fill="none">
-              <path
-                d="M4 8h8m0 0L8 4m4 4-4 4"
-                stroke="currentColor"
-                strokeWidth="1.6"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </a>
         </nav>
 
-        <button
-          aria-controls="mobile-nav-panel"
-          aria-expanded={open}
-          aria-label={open ? "Close menu" : "Open menu"}
-          className="mobile-nav-trigger"
-          onClick={() => setOpen((value) => !value)}
-          type="button"
-        >
-          <span className="mobile-nav-bars" data-open={open} aria-hidden="true">
-            <span />
-            <span />
-          </span>
-        </button>
-      </div>
+        <div className="site-header-actions">
+          <MagneticLink className="button button-accent site-header-cta" href="#contact">
+            <span>Start a project</span>
+            <ArrowUpRight size={16} weight="bold" />
+          </MagneticLink>
 
-      <div
-        className="mobile-nav-panel"
-        data-open={open}
-        id="mobile-nav-panel"
-        role="dialog"
-        aria-label="Primary navigation"
-      >
-        <nav aria-label="Mobile primary">
-          {navItems.map(([label, id]) => (
-            <a
-              data-active={active === id}
-              href={`#${id}`}
-              key={id}
-              onClick={() => setOpen(false)}
-            >
-              <span>{label}</span>
-              <span aria-hidden="true" className="mobile-nav-arrow">↗</span>
-            </a>
-          ))}
-          <a
-            className="button button-primary"
-            href="#contact"
-            onClick={() => setOpen(false)}
+          <button
+            aria-controls="mobile-nav-panel"
+            aria-expanded={open}
+            aria-label={open ? "Close menu" : "Open menu"}
+            className="mobile-nav-trigger"
+            onClick={() => setOpen((value) => !value)}
+            type="button"
           >
-            Start a project
-          </a>
-        </nav>
+            {open ? <X size={18} weight="bold" /> : <List size={18} weight="bold" />}
+          </button>
+        </div>
       </div>
+
+      <AnimatePresence>
+        {open ? (
+          <motion.div
+            animate={{ opacity: 1, y: 0 }}
+            aria-label="Primary navigation"
+            className="mobile-nav-panel"
+            exit={{ opacity: 0, y: shouldReduceMotion ? 0 : -12 }}
+            id="mobile-nav-panel"
+            initial={{ opacity: 0, y: shouldReduceMotion ? 0 : -18 }}
+            role="dialog"
+            transition={shouldReduceMotion ? { duration: 0 } : { duration: 0.42, ease: easing }}
+          >
+            <div className="mobile-nav-meta">
+              <span className="eyebrow">Navigation</span>
+              <span className="mobile-nav-note">Services, delivery, and contact</span>
+            </div>
+            <nav aria-label="Mobile primary">
+              {navItems.map(([label, id]) => (
+                <a
+                  className="mobile-nav-link"
+                  data-active={active === id}
+                  href={`#${id}`}
+                  key={id}
+                  onClick={() => setOpen(false)}
+                >
+                  <span>{label}</span>
+                  <ArrowUpRight size={16} weight="bold" />
+                </a>
+              ))}
+            </nav>
+            <MagneticLink className="button button-accent mobile-nav-cta" href="#contact">
+              <span>Start a project</span>
+              <ArrowUpRight size={16} weight="bold" />
+            </MagneticLink>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
     </header>
   );
 }

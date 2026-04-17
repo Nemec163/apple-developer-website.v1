@@ -1,516 +1,477 @@
-import fs from "node:fs";
-import path from "node:path";
-import type { ReactNode } from "react";
-
-import Image from "next/image";
-
 import { ContactForm } from "@/components/contact-form";
 import { CopyEmail } from "@/components/copy-email";
-import { Marquee } from "@/components/marquee";
-import { Reveal } from "@/components/reveal";
+import { AutomationPhases, type AutomationPhase } from "@/components/home/automation-phases";
+import { AutomationScene } from "@/components/home/automation-scene";
+import { FaqAccordion, type FaqItem } from "@/components/home/faq-accordion";
+import { HeroVisual } from "@/components/home/hero-visual";
+import { ProcessStack, type ProcessStep } from "@/components/home/process-stack";
+import { ValueGrid, type ValueItem } from "@/components/home/value-grid";
+import { MagneticLink } from "@/components/magnetic-link";
 import { SiteHeader } from "@/components/site-header";
-import { Spotlight } from "@/components/spotlight";
 import { CONTACT_EMAIL } from "@/lib/contact";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Code,
+  Cpu,
+  DeviceMobileCamera,
+  ShuffleAngular,
+} from "@phosphor-icons/react/dist/ssr";
 
-const founderPhotoExtensions = ["jpg", "jpeg", "png", "webp", "avif"] as const;
-
-function resolveFounderPhoto(): string | null {
-  const publicDir = path.join(process.cwd(), "public");
-  for (const ext of founderPhotoExtensions) {
-    const fullPath = path.join(publicDir, `founder.${ext}`);
-    if (fs.existsSync(fullPath)) {
-      return `/founder.${ext}`;
-    }
-  }
-  return null;
-}
-
-const icons = {
-  code: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
-      <path d="m16 18 6-6-6-6M8 6l-6 6 6 6" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  ),
-  smartphone: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
-      <rect x="5" y="2" width="14" height="20" rx="3" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M12 18h.01" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  ),
-  server: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
-      <rect x="2" y="3" width="20" height="8" rx="2" strokeLinecap="round" strokeLinejoin="round" />
-      <rect x="2" y="13" width="20" height="8" rx="2" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M6 7h.01M6 17h.01" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  ),
-  sparkles: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
-      <path d="m12 3-1.5 4.5L6 9l4.5 1.5L12 15l1.5-4.5L18 9l-4.5-1.5L12 3Z" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M19 14v4M17 16h4M5 18v3M3.5 19.5h3" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  ),
-  arrowRight: (
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true">
-      <path d="M4 8h8m0 0L8 4m4 4-4 4" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  ),
-  arrowUpRight: (
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true">
-      <path d="M5 11L11 5M7 5h4v4" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  ),
-};
-
-const aboutStats: Array<{
-  value: string;
-  label: string;
-  description: string;
-}> = [
-  {
-    value: "2023",
-    label: "Founded",
-    description:
-      "Independent studio, founder-led engagements with no agency overhead and no middlemen.",
-  },
-  {
-    value: "100%",
-    label: "Senior code",
-    description:
-      "Every commit written by senior engineers. No junior delegation. No offshore handoffs.",
-  },
-  {
-    value: "< 1d",
-    label: "Response",
-    description:
-      "Async-first communication, weekly working increments, and clear engineering ownership.",
-  },
-];
-
-const services: Array<{
-  index: string;
-  icon: ReactNode;
-  title: string;
-  description: string;
-  tags: string[];
-}> = [
+const capabilities = [
   {
     index: "01",
-    icon: icons.code,
-    title: "Web Development",
+    title: "Web development",
     description:
-      "Custom web applications, SaaS platforms, dashboards, and internal tools built to scale.",
-    tags: ["Next.js", "React", "TypeScript"],
+      "SaaS platforms, internal tools, client portals, marketplaces. Built to carry real load and pass real audits.",
+    meta: "Product design · frontend · backend · infra",
+    focus: [
+      "From scratch or rebuild",
+      "High-load & data-heavy UIs",
+      "Payments, auth, permissions",
+      "Integrations with internal systems",
+    ],
+    icon: <Code size={20} weight="bold" />,
   },
   {
     index: "02",
-    icon: icons.smartphone,
-    title: "Mobile Applications",
+    title: "Mobile development",
     description:
-      "Cross-platform product work with a managed mobile app distribution pipeline.",
-    tags: ["React Native", "iOS", "Android"],
+      "iOS and Android apps that hold up in the field — offline, sync, push, payments, release pipelines.",
+    meta: "React Native · Swift · Kotlin · CI/CD",
+    focus: [
+      "Consumer apps",
+      "Field / logistics / operations apps",
+      "Store submission & release flow",
+      "Device-specific performance work",
+    ],
+    icon: <DeviceMobileCamera size={20} weight="bold" />,
   },
   {
     index: "03",
-    icon: icons.server,
-    title: "Backend Systems",
+    title: "AI solutions & automation",
     description:
-      "APIs, integrations, automation flows, and scalable server architecture end-to-end.",
-    tags: ["Node", "Postgres", "Cloud"],
+      "We map your real business processes, find where AI actually returns value, then design and build the automation layer around it.",
+    meta: "Process mapping · agents · integrations · guardrails",
+    focus: [
+      "Business process analysis",
+      "Agentic workflows & RAG systems",
+      "Tool-calling integrations (CRM, ERP, internal APIs)",
+      "Human-in-the-loop review states",
+    ],
+    icon: <ShuffleAngular size={20} weight="bold" />,
   },
   {
     index: "04",
-    icon: icons.sparkles,
-    title: "AI Integrations",
+    title: "IT consulting & optimization",
     description:
-      "AI-powered features, workflow automation, and intelligent systems grounded in your data.",
-    tags: ["OpenAI", "Anthropic", "RAG"],
+      "Architecture review, technical due diligence, SOC 2 infrastructure readiness, performance and cost optimization of existing systems.",
+    meta: "Audits · architecture · security · cost & performance",
+    focus: [
+      "Architecture & code audits",
+      "SOC 2 infrastructure readiness",
+      "Cloud cost optimization",
+      "Legacy modernization & technical debt reduction",
+    ],
+    icon: <Cpu size={20} weight="bold" />,
   },
 ];
 
-const marqueeItems = [
-  "TypeScript",
-  "Next.js",
-  "React",
-  "React Native",
-  "Node.js",
-  "Python",
-  "PostgreSQL",
-  "Redis",
-  "AWS",
-  "Vercel",
-  "Cloudflare",
-  "Docker",
-  "OpenAI",
-  "Anthropic",
-  "Stripe",
-  "Supabase",
+const processSteps: ProcessStep[] = [
+  {
+    index: "01",
+    title: "Discovery & business framing",
+    summary: "We map business goals, constraints, and the real cost of the problem before touching any tooling.",
+    detail: "Outputs: problem frame, success metrics, and a short list of what's actually worth building.",
+    cadence: "goals · constraints · risks",
+  },
+  {
+    index: "02",
+    title: "Planning & architecture",
+    summary: "Scope split into working increments, technical architecture, data model, integrations, and release plan.",
+    detail: "You see the full shape of the build before we start — no black boxes, no surprise rewrites.",
+    cadence: "scope · architecture · milestones",
+  },
+  {
+    index: "03",
+    title: "Design & UX",
+    summary: "Interfaces modeled on the real user path, not on a moodboard. Designed together with the engineers who'll ship it.",
+    detail: "We work in Figma with a design system so the UI can survive feature growth without falling apart.",
+    cadence: "flows · system · prototypes",
+  },
+  {
+    index: "04",
+    title: "Engineering",
+    summary: "Working software in short increments, behind a real CI pipeline with tests, reviews, and observability from day one.",
+    detail: "You can check progress in staging any time — there's no 'reveal at the end' phase.",
+    cadence: "increments · reviews · staging",
+  },
+  {
+    index: "05",
+    title: "Security, hardening & release",
+    summary: "Threat modeling, dependency and secret audits, load tests, SOC 2 posture preparation when required.",
+    detail: "We ship with a production runbook — on-call steps, rollback plan, and a documented recovery path.",
+    cadence: "audit · load · runbook",
+  },
+  {
+    index: "06",
+    title: "Support & evolution",
+    summary: "After launch we stay on the system: monitoring, incident response, iteration on real usage data.",
+    detail: "You choose the engagement — a fixed support window, a retainer, or a clean handoff to your in-house team.",
+    cadence: "monitor · iterate · handoff",
+  },
 ];
 
-const processSteps = [
+const automationPhases: AutomationPhase[] = [
   {
-    number: "01",
-    title: "Discover",
-    description: "Goals, constraints, and the technical landscape we build into.",
+    step: "01",
+    title: "Process audit",
+    copy: "We sit with your operators and map the actual workflow — where time leaks, where errors cost the most, where people are copying data between systems.",
   },
   {
-    number: "02",
-    title: "Design",
-    description: "Architecture, interfaces, data flows, and integration points.",
+    step: "02",
+    title: "Value targeting",
+    copy: "Not every process is worth automating. We rank candidates by hours saved, error rate, and downstream impact — then cut the list to what's worth shipping first.",
   },
   {
-    number: "03",
-    title: "Build",
-    description: "Iterative delivery with working increments and clear ownership.",
+    step: "03",
+    title: "Architecture",
+    copy: "Agents, tools, retries, guardrails, human-in-the-loop review, observability. Designed so the system is auditable, not a black box.",
   },
   {
-    number: "04",
-    title: "Operate",
-    description: "Monitoring, support, and evolution of the product after launch.",
+    step: "04",
+    title: "Build & integrate",
+    copy: "Wired into your existing stack — CRM, ERP, data warehouse, internal APIs — with access control, logging, and a rollback path.",
   },
 ];
 
-const footerLinks = [
-  ["About", "#about"],
-  ["Services", "#services"],
-  ["Process", "#work"],
-  ["Founder", "#founder"],
-  ["Contact", "#contact"],
-] as const;
+const whyItems: ValueItem[] = [
+  {
+    index: "01",
+    title: "8 years of product work",
+    copy: "Long enough to have seen what breaks in production and early enough to still care about the details.",
+  },
+  {
+    index: "02",
+    title: "Senior-only team",
+    copy: "No junior handoffs. The people scoping the work are the people writing the code.",
+  },
+  {
+    index: "03",
+    title: "One accountable lead",
+    copy: "You talk to the person who owns delivery, not to a rotating account manager.",
+  },
+  {
+    index: "04",
+    title: "Security and stability first",
+    copy: "Threat modeling, dependency hygiene, SOC 2 posture — done during the build, not after a breach.",
+  },
+  {
+    index: "05",
+    title: "Cost and performance discipline",
+    copy: "We profile, we measure, we cut waste. Optimization is part of the build, not a separate sales line.",
+  },
+  {
+    index: "06",
+    title: "Worldwide, async-friendly",
+    copy: "We work across time zones. You get written updates, clear handoffs, and real progress between calls.",
+  },
+];
 
-const founderLinks = [
-  { label: "LinkedIn", href: "https://www.linkedin.com/in/nemec163/" },
+const faqItems: FaqItem[] = [
+  {
+    question: "Do you work with existing products or only from scratch?",
+    answer:
+      "Both. About half of our engagements are rebuilds or optimization of systems already in production.",
+  },
+  {
+    question: "What does a typical engagement look like?",
+    answer:
+      "A fixed-scope discovery phase (1–3 weeks), then iterative delivery. You get working software in staging from week one of engineering.",
+  },
+  {
+    question: "How do you price work?",
+    answer:
+      "Fixed-scope phases after discovery. Retainers for long-running support. We don't bill hourly for output — we bill for outcomes.",
+  },
+  {
+    question: "Can you help us become SOC 2 compliant?",
+    answer:
+      "We prepare the infrastructure, controls, and documentation posture so an audit becomes a formality. We don't issue the report — the auditor does — but the path is clear.",
+  },
+  {
+    question: "Which AI stack do you actually use?",
+    answer:
+      "Model-agnostic. We pick per task — frontier models for reasoning, open-weights for controlled on-prem work, vector stores for retrieval. No vendor loyalty, only fit.",
+  },
+  {
+    question: "Do you sign NDAs and work under our contracts?",
+    answer:
+      "Yes. NDA before discovery, then your MSA or ours, whichever is faster for legal.",
+  },
+  {
+    question: "What happens after launch?",
+    answer:
+      "Three options: fixed support window, monthly retainer, or clean handoff to your team with full documentation.",
+  },
+  {
+    question: "Where is the team based?",
+    answer:
+      "We operate worldwide, async-first. Location is a legal formality; delivery is not tied to a time zone.",
+  },
+];
+
+const heroMarkers = [
+  "Web",
+  "Mobile",
+  "AI automation",
+  "SOC 2 readiness",
+  "IT consulting",
+];
+
+const workflowMarkers = [
+  "Senior engineers only",
+  "One accountable lead per project",
+  "Clear escalation at every phase",
+];
+
+const whyMarkers = [
+  "8 yrs shipping products",
+  "4 engineering domains",
+  "1 accountable lead per project",
+];
+
+const socReadinessItems = [
+  "Access control, SSO, and least-privilege roles",
+  "Centralized audit logging and monitoring",
+  "Vendor risk and subprocessor documentation",
+  "Backup, disaster recovery, and incident response runbooks",
+  "Developer workflow aligned with change-management controls",
 ];
 
 export default function HomePage() {
-  const founderPhoto = resolveFounderPhoto();
-
   return (
     <>
       <SiteHeader />
-      <main>
-        <section className="hero section" id="top">
-          <div className="hero-backdrop" aria-hidden="true">
-            <div className="hero-glow hero-glow-a" />
-            <div className="hero-glow hero-glow-b" />
-            <div className="hero-grid-overlay" />
-            <div className="hero-noise" />
-          </div>
+      <main className="studio-page">
+        <div id="top-sentinel" className="top-sentinel" aria-hidden="true" />
 
-          <Spotlight />
+        <section className="hero-section section-frame" id="top">
+          <div className="section-aura hero-aura" aria-hidden="true" />
+          <div className="section-grid-lines" aria-hidden="true" />
 
-          <div className="shell hero-shell">
-            <div className="hero-grid">
-              <div className="hero-copy">
-                <Reveal delay={0}>
-                  <div className="status-pill">
-                    <span className="status-dot" />
-                    <span>Accepting new engagements · Q2 2026</span>
-                  </div>
-                </Reveal>
+          <div className="shell hero-grid">
+            <div className="hero-copy">
+              <p className="eyebrow">Software studio / web · mobile · AI · automation</p>
+              <h1 className="display-title">
+                Ship the <span>software your business actually needs.</span>
+              </h1>
+              <p className="hero-lead">
+                We design, build, and harden web platforms, mobile apps, and AI automations —
+                whether you start from zero or fix what&apos;s already in production.
+              </p>
+              <p className="hero-meta">
+                8 years of product engineering · senior team · one point of accountability
+              </p>
 
-                <Reveal delay={140}>
-                  <h1 className="display-title">
-                    Software built with{" "}
-                    <span className="accent">senior craft</span>,
-                    <br />
-                    not middlemen.
-                  </h1>
-                </Reveal>
-
-                <Reveal delay={220}>
-                  <p className="hero-lead">
-                    NMC is an independent studio shipping modern web platforms, mobile
-                    applications, and AI-powered systems for product teams that value
-                    precision over volume.
-                  </p>
-                </Reveal>
-
-                <Reveal delay={300}>
-                  <div className="hero-actions">
-                    <a className="button button-primary" href="#contact">
-                      Start a project
-                      {icons.arrowRight}
-                    </a>
-                    <a className="button button-ghost" href="#services">
-                      <span>View services</span>
-                      <span className="button-ghost-arrow">↓</span>
-                    </a>
-                  </div>
-                </Reveal>
+              <div className="hero-actions">
+                <MagneticLink className="button button-accent" href="#contact">
+                  <span>Start a project</span>
+                  <ArrowUpRight size={16} weight="bold" />
+                </MagneticLink>
+                <MagneticLink className="button button-secondary" href="#workflow">
+                  <span>See how we work</span>
+                  <ArrowRight size={16} weight="bold" />
+                </MagneticLink>
               </div>
 
-              <Reveal delay={260}>
-                <aside className="hero-terminal" aria-label="Capabilities">
-                  <div className="hero-terminal-bar">
-                    <span className="hero-terminal-dots" aria-hidden="true">
-                      <span /> <span /> <span />
-                    </span>
-                    <span className="hero-terminal-title">nmc.studio — capabilities</span>
-                    <span className="hero-terminal-live">
-                      <span className="hero-terminal-live-dot" />
-                      live
-                    </span>
-                  </div>
-                  <ul className="hero-terminal-list">
-                    {services.map((service, index) => (
-                      <li className="hero-terminal-row" key={service.title}>
-                        <span className="hero-terminal-row-index">
-                          {String(index + 1).padStart(2, "0")}
-                        </span>
-                        <span className="hero-terminal-row-icon">{service.icon}</span>
-                        <span className="hero-terminal-row-text">
-                          <span className="hero-terminal-row-title">{service.title}</span>
-                          <span className="hero-terminal-row-tags">
-                            {service.tags.join(" · ")}
-                          </span>
-                        </span>
-                        <span className="hero-terminal-row-status">
-                          <span className="hero-terminal-row-dot" />
-                          ready
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="hero-terminal-footer">
-                    <span>$ nmc deploy --production</span>
-                    <span className="hero-terminal-caret" aria-hidden="true" />
-                  </div>
-                </aside>
-              </Reveal>
-            </div>
-          </div>
-        </section>
-
-        <Reveal>
-          <Marquee items={marqueeItems} label="Working stack" />
-        </Reveal>
-
-        <section className="section" id="about">
-          <div className="shell">
-            <Reveal>
-              <header className="section-head">
-                <p className="section-label">
-                  <span className="section-label-dot" /> About
-                </p>
-                <h2 className="section-title">
-                  A small studio
-                  <br />
-                  with a <span className="accent">senior team&apos;s taste</span>.
-                </h2>
-                <p className="section-lede">
-                  NMC is an independent software development studio — from early product
-                  shaping to production delivery and long-term support. Lean by design,
-                  senior by default.
-                </p>
-              </header>
-            </Reveal>
-
-            <div className="stat-grid">
-              {aboutStats.map((stat, index) => (
-                <Reveal delay={index * 90} key={stat.label}>
-                  <article className="stat-card">
-                    <div className="stat-value">{stat.value}</div>
-                    <p className="stat-label">{stat.label}</p>
-                    <p className="stat-description">{stat.description}</p>
-                  </article>
-                </Reveal>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className="section section-muted" id="services">
-          <div className="shell">
-            <Reveal>
-              <header className="section-head">
-                <p className="section-label">
-                  <span className="section-label-dot" /> Services
-                </p>
-                <h2 className="section-title">What we build.</h2>
-                <p className="section-lede">
-                  Four focused practices. Each one run by senior engineers, shipped as
-                  production-ready systems — not demos.
-                </p>
-              </header>
-            </Reveal>
-
-            <div className="service-grid">
-              {services.map((service, index) => (
-                <Reveal delay={index * 80} key={service.title}>
-                  <article className="service-card">
-                    <div className="service-card-border" aria-hidden="true" />
-                    <div className="service-card-inner">
-                      <span className="service-card-icon">{service.icon}</span>
-                      <span className="card-index">{service.index}</span>
-                      <h3>{service.title}</h3>
-                      <p>{service.description}</p>
-                      <ul
-                        className="service-card-tags"
-                        aria-label={`${service.title} stack`}
-                      >
-                        {service.tags.map((tag) => (
-                          <li key={tag}>{tag}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  </article>
-                </Reveal>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className="section" id="work">
-          <div className="shell">
-            <Reveal>
-              <header className="section-head">
-                <p className="section-label">
-                  <span className="section-label-dot" /> Process
-                </p>
-                <h2 className="section-title">Practical execution. Clean systems.</h2>
-                <p className="section-lede">
-                  We focus on practical execution, clean system design, and long-term
-                  maintainability. Every decision is guided by performance, usability, and
-                  scalable architecture.
-                </p>
-              </header>
-            </Reveal>
-
-            <div className="timeline">
-              <div className="timeline-rail" aria-hidden="true" />
-              <div className="timeline-grid">
-                {processSteps.map((step, index) => (
-                  <Reveal delay={index * 90} key={step.number}>
-                    <article className="timeline-item">
-                      <span className="timeline-dot" aria-hidden="true" />
-                      <span className="timeline-number">{step.number}</span>
-                      <h3>{step.title}</h3>
-                      <p>{step.description}</p>
-                    </article>
-                  </Reveal>
+              <div className="marker-row hero-marker-row">
+                {heroMarkers.map((marker) => (
+                  <span className="marker-chip" key={marker}>
+                    {marker}
+                  </span>
                 ))}
               </div>
             </div>
+
+            <div className="hero-visual-shell">
+              <HeroVisual />
+            </div>
           </div>
         </section>
 
-        <section className="section section-muted" id="founder">
-          <div className="shell founder-grid">
-            <Reveal>
-              <figure
-                className="founder-card"
-                data-photo={founderPhoto ? "true" : "false"}
-              >
-                {founderPhoto ? (
-                  <Image
-                    alt="Aleksandr Nemkov"
-                    className="founder-photo"
-                    src={founderPhoto}
-                    fill
-                    sizes="(max-width: 720px) 70vw, 280px"
-                    priority={false}
-                  />
-                ) : (
-                  <span className="founder-initials" aria-hidden="true">
-                    AN
-                  </span>
-                )}
-              </figure>
-            </Reveal>
+        <section className="section-frame capabilities-section" id="services">
+          <div className="shell section-block">
+            <div className="section-heading">
+              <p className="eyebrow">What we do</p>
+              <h2 className="section-title">Four directions, one team behind them.</h2>
+              <p className="section-copy">
+                Take a product from zero or rebuild the part that&apos;s slowing you down. You get
+                one senior crew across all four.
+              </p>
+            </div>
 
-            <Reveal delay={120}>
-              <div className="founder-copy">
-                <p className="section-label">
-                  <span className="section-label-dot" /> Founder
-                </p>
-                <h2 className="founder-name">Aleksandr Nemkov</h2>
-                <p className="founder-role">Founder &amp; Software Engineer</p>
-                <p className="founder-bio">
-                  NMC is a small, senior-led practice. I lead engineering and product
-                  direction, and partner with a trusted network of senior engineers across
-                  web, mobile, and AI to deliver each engagement end to end.
-                </p>
-                <ul className="founder-links" role="list">
-                  {founderLinks.map((link) => (
-                    <li key={link.label}>
-                      <a
-                        className="founder-link"
-                        href={link.href}
-                        rel="noreferrer"
-                        target="_blank"
-                      >
-                        {link.label}
-                        {icons.arrowUpRight}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
+            <div className="capability-list">
+              {capabilities.map((capability) => (
+                <article className="capability-row" key={capability.title}>
+                  <div className="capability-index">{capability.index}</div>
+                  <div className="capability-icon" aria-hidden="true">
+                    {capability.icon}
+                  </div>
+                  <div className="capability-main">
+                    <h3>{capability.title}</h3>
+                    <p>{capability.description}</p>
+                    <ul className="capability-focus-list">
+                      {capability.focus.map((item) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div className="capability-meta">{capability.meta}</div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="section-frame process-section" id="workflow">
+          <div className="shell process-shell">
+            <div className="section-heading">
+              <p className="eyebrow">How we work</p>
+              <h2 className="section-title">A process built over 8 years of shipping products.</h2>
+              <p className="section-copy">
+                Every stage has a clear output and a clear owner. No phase exists for theater —
+                each one removes a specific risk before it hits production.
+              </p>
+            </div>
+
+            <ProcessStack steps={processSteps} />
+
+            <div className="marker-row process-marker-row">
+              {workflowMarkers.map((marker) => (
+                <span className="marker-chip" key={marker}>
+                  {marker}
+                </span>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="section-frame automation-section" id="ai">
+          <div className="shell section-block">
+            <div className="section-heading">
+              <p className="eyebrow">AI &amp; automation</p>
+              <h2 className="section-title">AI automation that actually returns money.</h2>
+              <p className="section-copy">
+                Most &quot;AI projects&quot; fail because they automate the wrong thing. We start
+                by finding the processes where automation has real ROI, then build the system
+                around them.
+              </p>
+            </div>
+
+            <div className="automation-grid">
+              <div className="automation-copy">
+                <AutomationPhases phases={automationPhases} />
               </div>
-            </Reveal>
+
+              <div>
+                <AutomationScene />
+              </div>
+            </div>
+
+            <article className="soc-card">
+              <div className="soc-copy">
+                <p className="eyebrow">SOC 2 readiness</p>
+                <h3>Infrastructure prepared for audit, not patched the week before.</h3>
+                <p>
+                  We set up the controls, logging, access policies, and vendor posture so your
+                  SOC 2 Type I or Type II audit doesn&apos;t become a fire drill. Works for new
+                  builds and for existing systems that need to become compliant.
+                </p>
+              </div>
+              <ul className="soc-list">
+                {socReadinessItems.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </article>
           </div>
         </section>
 
-        <section className="section" id="contact">
+        <section className="section-frame value-section" id="why">
+          <div className="shell section-block">
+            <div className="section-heading">
+              <p className="eyebrow">Why teams pick NMC</p>
+              <h2 className="section-title">The boring reasons that actually matter.</h2>
+              <p className="section-copy">
+                No awards wall, no ping-pong table. Just the things that decide whether a project
+                ships well.
+              </p>
+            </div>
+
+            <ValueGrid items={whyItems} />
+
+            <div className="marker-row value-marker-row">
+              {whyMarkers.map((marker) => (
+                <span className="marker-chip" key={marker}>
+                  {marker}
+                </span>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="section-frame faq-section" id="faq">
+          <div className="shell section-block">
+            <div className="section-heading">
+              <p className="eyebrow">FAQ</p>
+              <h2 className="section-title">Answers before you ask.</h2>
+            </div>
+
+            <FaqAccordion items={faqItems} />
+          </div>
+        </section>
+
+        <section className="section-frame contact-section" id="contact">
           <div className="shell contact-grid">
-            <Reveal>
-              <div className="contact-copy">
-                <p className="section-label">
-                  <span className="section-label-dot" /> Contact
-                </p>
-                <h2 className="section-title">Let&apos;s talk about your project.</h2>
-                <p className="section-lede">
-                  New projects, partnerships, and general inquiries — usually a response
-                  within one business day.
-                </p>
-
-                <div className="contact-email-row">
-                  <a className="contact-link" href={`mailto:${CONTACT_EMAIL}`}>
-                    {CONTACT_EMAIL}
-                  </a>
-                  <CopyEmail />
-                </div>
+            <div className="contact-copy">
+              <p className="eyebrow">Start the conversation</p>
+              <h2 className="section-title">Tell us what you&apos;re trying to ship.</h2>
+              <p className="section-copy">
+                A short note is enough — current problem, rough timeline, what you&apos;ve already
+                tried. We reply within one working day.
+              </p>
+              <div className="contact-direct-row">
+                <a className="contact-email-link" href={`mailto:${CONTACT_EMAIL}`}>
+                  {CONTACT_EMAIL}
+                </a>
+                <CopyEmail />
               </div>
-            </Reveal>
+              <div className="contact-marker">
+                Working worldwide · usually reply within one working day
+              </div>
+            </div>
 
-            <Reveal delay={120}>
+            <div>
               <ContactForm />
-            </Reveal>
+            </div>
           </div>
         </section>
       </main>
 
-      <footer className="footer">
-        <div className="shell footer-content">
-          <div className="footer-brand">
-            <strong className="footer-brand-name">NMC</strong>
-            <span>
-              Independent software development studio — web, mobile, and AI.
+      <footer className="site-footer">
+        <div className="shell site-footer-content">
+          <div className="site-footer-brand">
+            <strong>NMC</strong>
+            <span>Software, mobile and AI engineering studio. Working worldwide.</span>
+            <span className="site-footer-legal">
+              Aleksandr Nemkov, IE · Registered address: N 31g, floor 0, office space N3,
+              Meskheti str., Borjomi 1200, Georgia
             </span>
-            <address className="footer-legal">
-              Aleksandr Nemkov, IE
-              <br />
-              N 31g, floor 0, office space N3, Meskheti str.
-              <br />
-              Borjomi, SJ 1200, Georgia
-              <br />
-              D-U-N-S 933914875
-            </address>
           </div>
-
-          <nav aria-label="Footer" className="footer-nav">
-            {footerLinks.map(([label, href]) => (
-              <a href={href} key={label}>
-                {label}
-              </a>
-            ))}
-          </nav>
-
-          <div className="footer-side">
-            <a className="footer-mail" href={`mailto:${CONTACT_EMAIL}`}>
-              {CONTACT_EMAIL}
-            </a>
-            <span className="footer-copy">© 2026 NMC · All rights reserved</span>
+          <div className="site-footer-meta">
+            <span>© 2026 NMC</span>
+            <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
           </div>
         </div>
       </footer>

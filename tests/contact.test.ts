@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { buildTelegramMessage, validateContactPayload } from "../src/lib/contact.ts";
+import { INQUIRY_OPTIONS, buildTelegramMessage, validateContactPayload } from "../src/lib/contact.ts";
 
 test("validateContactPayload accepts a valid submission", () => {
   const result = validateContactPayload({
@@ -59,3 +59,21 @@ test("buildTelegramMessage includes fallback for empty company", () => {
   assert.match(message, /Message:\nGeneral question about collaboration and timelines\./);
 });
 
+test("validateContactPayload accepts the expanded inquiry types", () => {
+  const supportedTypes = INQUIRY_OPTIONS.map((option) => option.value);
+
+  for (const inquiryType of supportedTypes) {
+    const result = validateContactPayload({
+      name: "Aleksandr Nemkov",
+      email: "hello@nmc.wtf",
+      company: "NMC",
+      inquiryType,
+      message: `Checking support for ${inquiryType}.`,
+      consent: true,
+      hp_field: "",
+    });
+
+    assert.ok(result.data);
+    assert.equal(result.data?.inquiryType, inquiryType);
+  }
+});

@@ -2,6 +2,10 @@
 
 import { FormEvent, useState } from "react";
 
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { ArrowUpRight, CaretDown, Check, CircleNotch, WarningCircle } from "@phosphor-icons/react";
+
+import { CopyEmail } from "@/components/copy-email";
 import {
   CONTACT_EMAIL,
   CONTACT_SUBMIT_ERROR,
@@ -33,10 +37,13 @@ function hasErrors(errors: ContactFieldErrors) {
   return Object.values(errors).some(Boolean);
 }
 
+const easing: [number, number, number, number] = [0.16, 1, 0.3, 1];
+
 export function ContactForm() {
   const [form, setForm] = useState(initialFormState);
   const [errors, setErrors] = useState<ContactFieldErrors>({});
   const [submitState, setSubmitState] = useState<SubmitState>({ status: "idle" });
+  const shouldReduceMotion = useReducedMotion();
 
   const isSubmitting = submitState.status === "submitting";
   const messageLength = form.message.length;
@@ -97,236 +104,271 @@ export function ContactForm() {
     }
   }
 
-  if (submitState.status === "success") {
-    return (
-      <div className="success-card" aria-live="polite">
-        <span className="success-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
-            <path d="M5 12.5l4.5 4.5L19 7.5" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </span>
-        <div>
-          <h3>Message received.</h3>
-          <p>
-            Thanks — we&apos;ll reply to {submitState.email} within one business day. If you
-            need a faster path, email us directly at {CONTACT_EMAIL}.
-          </p>
-        </div>
-        <button
-          className="ghost-button"
-          onClick={() => setSubmitState({ status: "idle" })}
-          type="button"
-        >
-          Send another message
-        </button>
-      </div>
-    );
-  }
-
   return (
-    <form className="contact-form-card" noValidate onSubmit={handleSubmit}>
-      <div className="form-grid">
-        <div className="field">
-          <label className="field-label" htmlFor="name">
-            Name
-          </label>
-          <input
-            aria-describedby={errors.name ? "name-error" : undefined}
-            aria-invalid={Boolean(errors.name)}
-            autoComplete="name"
-            className={`form-control ${errors.name ? "field-invalid" : ""}`}
-            disabled={isSubmitting}
-            id="name"
-            onChange={(event) => updateField("name", event.target.value)}
-            placeholder="Your name"
-            type="text"
-            value={form.name}
-          />
-          {errors.name ? (
-            <span className="field-error" id="name-error">
-              {errors.name}
+    <motion.div className="contact-panel" layout>
+      <AnimatePresence initial={false} mode="wait">
+        {submitState.status === "success" ? (
+          <motion.div
+            animate={{ opacity: 1, y: 0 }}
+            aria-live="polite"
+            className="contact-success"
+            exit={{ opacity: 0, y: shouldReduceMotion ? 0 : -20 }}
+            initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 24 }}
+            key="success"
+            transition={shouldReduceMotion ? { duration: 0 } : { duration: 0.45, ease: easing }}
+          >
+            <span className="contact-success-mark" aria-hidden="true">
+              <Check size={18} weight="bold" />
             </span>
-          ) : null}
-        </div>
-
-        <div className="field">
-          <label className="field-label" htmlFor="email">
-            Email
-          </label>
-          <input
-            aria-describedby={errors.email ? "email-error" : undefined}
-            aria-invalid={Boolean(errors.email)}
-            autoComplete="email"
-            className={`form-control ${errors.email ? "field-invalid" : ""}`}
-            disabled={isSubmitting}
-            id="email"
-            onChange={(event) => updateField("email", event.target.value)}
-            placeholder="you@company.com"
-            type="email"
-            value={form.email}
-          />
-          {errors.email ? (
-            <span className="field-error" id="email-error">
-              {errors.email}
-            </span>
-          ) : null}
-        </div>
-
-        <div className="field-full">
-          <label className="field-label" htmlFor="company">
-            Company <span className="field-optional">Optional</span>
-          </label>
-          <input
-            aria-describedby={errors.company ? "company-error" : undefined}
-            aria-invalid={Boolean(errors.company)}
-            autoComplete="organization"
-            className={`form-control ${errors.company ? "field-invalid" : ""}`}
-            disabled={isSubmitting}
-            id="company"
-            onChange={(event) => updateField("company", event.target.value)}
-            placeholder="Acme Inc."
-            type="text"
-            value={form.company}
-          />
-          {errors.company ? (
-            <span className="field-error" id="company-error">
-              {errors.company}
-            </span>
-          ) : null}
-        </div>
-
-        <div className="field-full">
-          <label className="field-label" htmlFor="inquiryType">
-            Inquiry type
-          </label>
-          <div className="select-wrapper">
-            <select
-              aria-describedby={errors.inquiryType ? "inquiry-error" : undefined}
-              aria-invalid={Boolean(errors.inquiryType)}
-              className={`form-select ${errors.inquiryType ? "field-invalid" : ""}`}
-              disabled={isSubmitting}
-              id="inquiryType"
-              onChange={(event) =>
-                updateField("inquiryType", event.target.value as ContactPayload["inquiryType"])
-              }
-              value={form.inquiryType}
+            <div className="contact-success-copy">
+              <span className="eyebrow">Window opened</span>
+              <h3>Message received.</h3>
+              <p>
+                We&apos;ll reply to {submitState.email} within one working day. If the topic is
+                urgent, write directly to {CONTACT_EMAIL}.
+              </p>
+            </div>
+            <button
+              className="button button-secondary"
+              onClick={() => setSubmitState({ status: "idle" })}
+              type="button"
             >
-              {INQUIRY_OPTIONS.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-            <svg
-              aria-hidden="true"
-              className="select-caret"
-              viewBox="0 0 16 16"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.6"
-            >
-              <path d="M4 6l4 4 4-4" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </div>
-          {errors.inquiryType ? (
-            <span className="field-error" id="inquiry-error">
-              {errors.inquiryType}
-            </span>
-          ) : null}
-        </div>
-
-        <div className="field-full">
-          <div className="field-label-row">
-            <label className="field-label" htmlFor="message">
-              Message
-            </label>
-            <span className="field-counter" aria-live="polite">
-              {messageLength} / {MESSAGE_MAX}
-            </span>
-          </div>
-          <textarea
-            aria-describedby={errors.message ? "message-error" : undefined}
-            aria-invalid={Boolean(errors.message)}
-            className={`form-textarea ${errors.message ? "field-invalid" : ""}`}
-            disabled={isSubmitting}
-            id="message"
-            maxLength={MESSAGE_MAX}
-            onChange={(event) => updateField("message", event.target.value)}
-            placeholder="Tell us about your project goals, timeline, and constraints."
-            value={form.message}
-          />
-          {errors.message ? (
-            <span className="field-error" id="message-error">
-              {errors.message}
-            </span>
-          ) : null}
-        </div>
-
-        <div className="field-full visually-hidden" aria-hidden="true">
-          <label htmlFor="hp_field">Leave this field empty</label>
-          <input
-            autoComplete="off"
-            id="hp_field"
-            onChange={(event) => updateField("hp_field", event.target.value)}
-            tabIndex={-1}
-            type="text"
-            value={form.hp_field}
-          />
-        </div>
-
-        <div className="field-full">
-          <label className="consent-row" htmlFor="consent">
-            <span className="consent-check">
-              <input
-                checked={form.consent}
-                disabled={isSubmitting}
-                id="consent"
-                onChange={(event) => updateField("consent", event.target.checked)}
-                type="checkbox"
-              />
-              <span aria-hidden="true" className="consent-box">
-                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8">
-                  <path d="M3.5 8.5l3 3L12.5 5" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </span>
-            </span>
-            <span>I agree to be contacted regarding my request.</span>
-          </label>
-          {errors.consent ? <span className="field-error">{errors.consent}</span> : null}
-        </div>
-      </div>
-
-      {submitState.status === "error" ? (
-        <p className="form-alert form-alert-error" role="alert">
-          {submitState.message}
-        </p>
-      ) : null}
-
-      <button
-        className="button button-primary button-full"
-        disabled={isSubmitting}
-        type="submit"
-      >
-        {isSubmitting ? (
-          <>
-            <span className="button-spinner" aria-hidden="true" />
-            Sending…
-          </>
+              <span>Start another brief</span>
+              <ArrowUpRight size={16} weight="bold" />
+            </button>
+          </motion.div>
         ) : (
-          <>
-            Send message
-            <svg aria-hidden="true" viewBox="0 0 16 16" fill="none">
-              <path
-                d="M4 8h8m0 0L8 4m4 4-4 4"
-                stroke="currentColor"
-                strokeWidth="1.6"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </>
+          <motion.form
+            animate={{ opacity: 1, y: 0 }}
+            className="contact-form-card"
+            exit={{ opacity: 0, y: shouldReduceMotion ? 0 : -20 }}
+            initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 24 }}
+            key="form"
+            layout
+            noValidate
+            onSubmit={handleSubmit}
+            transition={shouldReduceMotion ? { duration: 0 } : { duration: 0.45, ease: easing }}
+          >
+            <div className="contact-form-topline">
+              <div>
+                <span className="eyebrow">Start the conversation</span>
+                <p className="contact-form-intro">
+                  A short note is enough. Share the current problem, timeline, and what is already
+                  in the way.
+                </p>
+              </div>
+              <CopyEmail />
+            </div>
+
+            <div className="form-grid">
+              <div className="field">
+                <label className="field-label" htmlFor="name">
+                  Name
+                </label>
+                <input
+                  aria-describedby={errors.name ? "name-error" : undefined}
+                  aria-invalid={Boolean(errors.name)}
+                  autoComplete="name"
+                  className={`form-control ${errors.name ? "field-invalid" : ""}`}
+                  disabled={isSubmitting}
+                  id="name"
+                  onChange={(event) => updateField("name", event.target.value)}
+                  placeholder="Your name"
+                  type="text"
+                  value={form.name}
+                />
+                {errors.name ? (
+                  <span className="field-error" id="name-error">
+                    {errors.name}
+                  </span>
+                ) : null}
+              </div>
+
+              <div className="field">
+                <label className="field-label" htmlFor="email">
+                  Email
+                </label>
+                <input
+                  aria-describedby={errors.email ? "email-error" : undefined}
+                  aria-invalid={Boolean(errors.email)}
+                  autoComplete="email"
+                  className={`form-control ${errors.email ? "field-invalid" : ""}`}
+                  disabled={isSubmitting}
+                  id="email"
+                  onChange={(event) => updateField("email", event.target.value)}
+                  placeholder="you@company.com"
+                  type="email"
+                  value={form.email}
+                />
+                {errors.email ? (
+                  <span className="field-error" id="email-error">
+                    {errors.email}
+                  </span>
+                ) : null}
+              </div>
+
+              <div className="field field-full">
+                <label className="field-label" htmlFor="company">
+                  Company <span className="field-optional">Optional</span>
+                </label>
+                <input
+                  aria-describedby={errors.company ? "company-error" : undefined}
+                  aria-invalid={Boolean(errors.company)}
+                  autoComplete="organization"
+                  className={`form-control ${errors.company ? "field-invalid" : ""}`}
+                  disabled={isSubmitting}
+                  id="company"
+                  onChange={(event) => updateField("company", event.target.value)}
+                  placeholder="Product team, operator, or studio"
+                  type="text"
+                  value={form.company}
+                />
+                {errors.company ? (
+                  <span className="field-error" id="company-error">
+                    {errors.company}
+                  </span>
+                ) : null}
+              </div>
+
+              <div className="field field-full">
+                <label className="field-label" htmlFor="inquiryType">
+                  Inquiry type
+                </label>
+                <div className="select-wrapper">
+                  <select
+                    aria-describedby={errors.inquiryType ? "inquiry-error" : undefined}
+                    aria-invalid={Boolean(errors.inquiryType)}
+                    className={`form-select ${errors.inquiryType ? "field-invalid" : ""}`}
+                    disabled={isSubmitting}
+                    id="inquiryType"
+                    onChange={(event) =>
+                      updateField(
+                        "inquiryType",
+                        event.target.value as ContactPayload["inquiryType"],
+                      )
+                    }
+                    value={form.inquiryType}
+                  >
+                    {INQUIRY_OPTIONS.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                  <span className="select-caret" aria-hidden="true">
+                    <CaretDown size={16} weight="bold" />
+                  </span>
+                </div>
+                {errors.inquiryType ? (
+                  <span className="field-error" id="inquiry-error">
+                    {errors.inquiryType}
+                  </span>
+                ) : null}
+              </div>
+
+              <div className="field field-full">
+                <div className="field-label-row">
+                  <label className="field-label" htmlFor="message">
+                    Message
+                  </label>
+                  <span className="field-counter" aria-live="polite">
+                    {messageLength} / {MESSAGE_MAX}
+                  </span>
+                </div>
+                <textarea
+                  aria-describedby={errors.message ? "message-error" : "message-note"}
+                  aria-invalid={Boolean(errors.message)}
+                  className={`form-textarea ${errors.message ? "field-invalid" : ""}`}
+                  disabled={isSubmitting}
+                  id="message"
+                  maxLength={MESSAGE_MAX}
+                  onChange={(event) => updateField("message", event.target.value)}
+                  placeholder="What are you trying to ship, by when, and what's currently in the way?"
+                  value={form.message}
+                />
+                {errors.message ? (
+                  <span className="field-error" id="message-error">
+                    {errors.message}
+                  </span>
+                ) : (
+                  <span className="field-note" id="message-note">
+                    Short, sharp context is enough. We can scope the rest together.
+                  </span>
+                )}
+              </div>
+
+              <div className="field field-full visually-hidden" aria-hidden="true">
+                <label htmlFor="hp_field">Leave this field empty</label>
+                <input
+                  autoComplete="off"
+                  id="hp_field"
+                  onChange={(event) => updateField("hp_field", event.target.value)}
+                  tabIndex={-1}
+                  type="text"
+                  value={form.hp_field}
+                />
+              </div>
+
+              <div className="field field-full">
+                <label className="consent-row" htmlFor="consent">
+                  <span className="consent-check">
+                    <input
+                      checked={form.consent}
+                      disabled={isSubmitting}
+                      id="consent"
+                      onChange={(event) => updateField("consent", event.target.checked)}
+                      type="checkbox"
+                    />
+                    <span aria-hidden="true" className="consent-box">
+                      <Check size={14} weight="bold" />
+                    </span>
+                  </span>
+                  <span>I agree to be contacted regarding this request.</span>
+                </label>
+                {errors.consent ? <span className="field-error">{errors.consent}</span> : null}
+              </div>
+            </div>
+
+            <AnimatePresence initial={false}>
+              {submitState.status === "error" ? (
+                <motion.p
+                  animate={{ opacity: 1, y: 0 }}
+                  className="form-alert form-alert-error"
+                  exit={{ opacity: 0, y: shouldReduceMotion ? 0 : -10 }}
+                  initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 10 }}
+                  role="alert"
+                >
+                  <WarningCircle size={16} weight="fill" />
+                  <span>{submitState.message}</span>
+                </motion.p>
+              ) : null}
+            </AnimatePresence>
+
+            <div className="contact-form-actions">
+              <button
+                className="button button-accent button-full"
+                disabled={isSubmitting}
+                type="submit"
+              >
+                {isSubmitting ? (
+                  <>
+                    <CircleNotch className="spin-icon" size={16} weight="bold" />
+                    <span>Sending now</span>
+                  </>
+                ) : (
+                  <>
+                    <span>Send the brief</span>
+                    <ArrowUpRight size={16} weight="bold" />
+                  </>
+                )}
+              </button>
+              <span className="contact-form-caption">
+                Usually answered within one working day.
+              </span>
+            </div>
+          </motion.form>
         )}
-      </button>
-    </form>
+      </AnimatePresence>
+    </motion.div>
   );
 }

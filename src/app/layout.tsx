@@ -1,23 +1,24 @@
 import type { ReactNode } from "react";
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Archivo, Instrument_Serif, JetBrains_Mono } from "next/font/google";
 
 import { CONTACT_EMAIL } from "@/lib/contact";
 import "./globals.css";
 
-const geist = Geist({
-  subsets: ["latin"],
-  variable: "--font-body",
-  display: "swap",
-});
-
-const geistDisplay = Geist({
+const archivo = Archivo({
   subsets: ["latin"],
   variable: "--font-display",
   display: "swap",
 });
 
-const geistMono = Geist_Mono({
+const instrumentSerif = Instrument_Serif({
+  weight: "400",
+  subsets: ["latin"],
+  variable: "--font-serif",
+  display: "swap",
+});
+
+const jetBrainsMono = JetBrains_Mono({
   subsets: ["latin"],
   variable: "--font-mono",
   display: "swap",
@@ -45,7 +46,8 @@ export const metadata: Metadata = {
     "web development",
     "mobile development",
     "AI automation",
-    "SOC 2 readiness",
+    "SOC 2 technical audit",
+    "security refactor",
     "business process automation",
     "IT consulting",
     "product engineering",
@@ -80,7 +82,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   colorScheme: "dark",
-  themeColor: "#060816",
+  themeColor: "#0a0a0a",
   width: "device-width",
   initialScale: 1,
 };
@@ -115,7 +117,8 @@ const organizationJsonLd = {
     "AI automation",
     "AI software",
     "Business process automation",
-    "SOC 2 readiness",
+    "SOC 2 technical audit",
+    "Security refactoring",
     "IT consulting",
     "Product engineering",
   ],
@@ -128,7 +131,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${geist.variable} ${geistDisplay.variable} ${geistMono.variable}`}>
+      <body className={`${archivo.variable} ${instrumentSerif.variable} ${jetBrainsMono.variable}`}>
         {children}
         <script
           type="application/ld+json"

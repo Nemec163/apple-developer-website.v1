@@ -1,22 +1,11 @@
+"use client";
+
+import { type MouseEvent as ReactMouseEvent, useEffect, useState } from "react";
+
 import { ContactForm } from "@/components/contact-form";
 import { CopyEmail } from "@/components/copy-email";
-import { AutomationPhases, type AutomationPhase } from "@/components/home/automation-phases";
-import { AutomationScene } from "@/components/home/automation-scene";
-import { FaqAccordion, type FaqItem } from "@/components/home/faq-accordion";
-import { HeroVisual } from "@/components/home/hero-visual";
-import { ProcessStack, type ProcessStep } from "@/components/home/process-stack";
-import { ValueGrid, type ValueItem } from "@/components/home/value-grid";
-import { MagneticLink } from "@/components/magnetic-link";
 import { SiteHeader } from "@/components/site-header";
 import { CONTACT_EMAIL } from "@/lib/contact";
-import {
-  ArrowRight,
-  ArrowUpRight,
-  Code,
-  Cpu,
-  DeviceMobileCamera,
-  ShuffleAngular,
-} from "@phosphor-icons/react/dist/ssr";
 
 const capabilities = [
   {
@@ -31,7 +20,6 @@ const capabilities = [
       "Payments, auth, permissions",
       "Integrations with internal systems",
     ],
-    icon: <Code size={20} weight="bold" />,
   },
   {
     index: "02",
@@ -45,7 +33,6 @@ const capabilities = [
       "Store submission & release flow",
       "Device-specific performance work",
     ],
-    icon: <DeviceMobileCamera size={20} weight="bold" />,
   },
   {
     index: "03",
@@ -59,97 +46,111 @@ const capabilities = [
       "Tool-calling integrations (CRM, ERP, internal APIs)",
       "Human-in-the-loop review states",
     ],
-    icon: <ShuffleAngular size={20} weight="bold" />,
   },
   {
     index: "04",
     title: "IT consulting & optimization",
     description:
-      "Architecture review, technical due diligence, SOC 2 infrastructure readiness, performance and cost optimization of existing systems.",
+      "Architecture review, technical due diligence, SOC 2-focused technical audits, refactor planning, and performance and cost optimization of existing systems.",
     meta: "Audits · architecture · security · cost & performance",
     focus: [
       "Architecture & code audits",
-      "SOC 2 infrastructure readiness",
+      "SOC 2 technical audits & refactor scope",
       "Cloud cost optimization",
       "Legacy modernization & technical debt reduction",
     ],
-    icon: <Cpu size={20} weight="bold" />,
   },
 ];
 
-const processSteps: ProcessStep[] = [
+const processSteps = [
   {
     index: "01",
     title: "Discovery & business framing",
-    summary: "We map business goals, constraints, and the real cost of the problem before touching any tooling.",
-    detail: "Outputs: problem frame, success metrics, and a short list of what's actually worth building.",
+    summary:
+      "We map business goals, constraints, and the real cost of the problem before touching any tooling.",
+    detail:
+      "Outputs: problem frame, success metrics, and a short list of what's actually worth building.",
     cadence: "goals · constraints · risks",
   },
   {
     index: "02",
     title: "Planning & architecture",
-    summary: "Scope split into working increments, technical architecture, data model, integrations, and release plan.",
-    detail: "You see the full shape of the build before we start — no black boxes, no surprise rewrites.",
+    summary:
+      "Scope split into working increments, technical architecture, data model, integrations, and release plan.",
+    detail:
+      "You see the full shape of the build before we start — no black boxes, no surprise rewrites.",
     cadence: "scope · architecture · milestones",
   },
   {
     index: "03",
     title: "Design & UX",
-    summary: "Interfaces modeled on the real user path, not on a moodboard. Designed together with the engineers who'll ship it.",
-    detail: "We work in Figma with a design system so the UI can survive feature growth without falling apart.",
+    summary:
+      "Interfaces modeled on the real user path, not on a moodboard. Designed together with the engineers who'll ship it.",
+    detail:
+      "We work in Figma with a design system so the UI can survive feature growth without falling apart.",
     cadence: "flows · system · prototypes",
   },
   {
     index: "04",
     title: "Engineering",
-    summary: "Working software in short increments, behind a real CI pipeline with tests, reviews, and observability from day one.",
+    summary:
+      "Working software in short increments, behind a real CI pipeline with tests, reviews, and observability from day one.",
     detail: "You can check progress in staging any time — there's no 'reveal at the end' phase.",
     cadence: "increments · reviews · staging",
   },
   {
     index: "05",
     title: "Security, hardening & release",
-    summary: "Threat modeling, dependency and secret audits, load tests, SOC 2 posture preparation when required.",
-    detail: "We ship with a production runbook — on-call steps, rollback plan, and a documented recovery path.",
+    summary:
+      "Threat modeling, dependency and secret audits, load tests, and technical hardening of systems that need cleanup before external compliance work.",
+    detail:
+      "We ship with a production runbook — on-call steps, rollback plan, and a documented recovery path.",
     cadence: "audit · load · runbook",
   },
   {
     index: "06",
     title: "Support & evolution",
-    summary: "After launch we stay on the system: monitoring, incident response, iteration on real usage data.",
-    detail: "You choose the engagement — a fixed support window, a retainer, or a clean handoff to your in-house team.",
+    summary:
+      "After launch we stay on the system: monitoring, incident response, iteration on real usage data.",
+    detail:
+      "You choose the engagement — a fixed support window, a retainer, or a clean handoff to your in-house team.",
     cadence: "monitor · iterate · handoff",
   },
 ];
 
-const automationPhases: AutomationPhase[] = [
+const automationPhases = [
   {
     step: "01",
     title: "Process audit",
-    copy: "We sit with your operators and map the actual workflow — where time leaks, where errors cost the most, where people are copying data between systems.",
+    copy:
+      "We sit with your operators and map the actual workflow — where time leaks, where errors cost the most, where people are copying data between systems.",
   },
   {
     step: "02",
     title: "Value targeting",
-    copy: "Not every process is worth automating. We rank candidates by hours saved, error rate, and downstream impact — then cut the list to what's worth shipping first.",
+    copy:
+      "Not every process is worth automating. We rank candidates by hours saved, error rate, and downstream impact — then cut the list to what's worth shipping first.",
   },
   {
     step: "03",
     title: "Architecture",
-    copy: "Agents, tools, retries, guardrails, human-in-the-loop review, observability. Designed so the system is auditable, not a black box.",
+    copy:
+      "Agents, tools, retries, guardrails, human-in-the-loop review, observability. Designed so the system is auditable, not a black box.",
   },
   {
     step: "04",
     title: "Build & integrate",
-    copy: "Wired into your existing stack — CRM, ERP, data warehouse, internal APIs — with access control, logging, and a rollback path.",
+    copy:
+      "Wired into your existing stack — CRM, ERP, data warehouse, internal APIs — with access control, logging, and a rollback path.",
   },
 ];
 
-const whyItems: ValueItem[] = [
+const whyItems = [
   {
     index: "01",
     title: "8 years of product work",
-    copy: "Long enough to have seen what breaks in production and early enough to still care about the details.",
+    copy:
+      "Long enough to have seen what breaks in production and early enough to still care about the details.",
   },
   {
     index: "02",
@@ -164,7 +165,8 @@ const whyItems: ValueItem[] = [
   {
     index: "04",
     title: "Security and stability first",
-    copy: "Threat modeling, dependency hygiene, SOC 2 posture — done during the build, not after a breach.",
+    copy:
+      "Threat modeling, dependency hygiene, and technical audit work for compliance-sensitive systems — done during the build, not after a breach.",
   },
   {
     index: "05",
@@ -178,7 +180,7 @@ const whyItems: ValueItem[] = [
   },
 ];
 
-const faqItems: FaqItem[] = [
+const faqItems = [
   {
     question: "Do you work with existing products or only from scratch?",
     answer:
@@ -197,7 +199,7 @@ const faqItems: FaqItem[] = [
   {
     question: "Can you help us become SOC 2 compliant?",
     answer:
-      "We prepare the infrastructure, controls, and documentation posture so an audit becomes a formality. We don't issue the report — the auditor does — but the path is clear.",
+      "We only handle the technical side: codebase audits, infrastructure review, and refactor work to remove obvious blockers before a formal compliance engagement. We do not run the compliance program or prepare the full audit package.",
   },
   {
     question: "Which AI stack do you actually use?",
@@ -221,135 +223,206 @@ const faqItems: FaqItem[] = [
   },
 ];
 
-const heroMarkers = [
-  "Web",
-  "Mobile",
-  "AI automation",
-  "SOC 2 readiness",
-  "IT consulting",
-];
-
-const workflowMarkers = [
-  "Senior engineers only",
-  "One accountable lead per project",
-  "Clear escalation at every phase",
-];
-
-const whyMarkers = [
-  "8 yrs shipping products",
-  "4 engineering domains",
-  "1 accountable lead per project",
-];
-
 const socReadinessItems = [
+  "Codebase and infrastructure technical audit",
+  "Refactor plan for security and compliance blockers",
   "Access control, SSO, and least-privilege roles",
   "Centralized audit logging and monitoring",
-  "Vendor risk and subprocessor documentation",
   "Backup, disaster recovery, and incident response runbooks",
-  "Developer workflow aligned with change-management controls",
+  "Developer workflow fixes aligned with change-management controls",
 ];
 
+const marqueeItems = [
+  "Web development",
+  "Mobile development",
+  "AI & automation",
+  "Technical audits",
+  "IT consulting",
+  "Worldwide · async",
+  "Senior-only crew",
+  "Since 2018",
+];
+
+function StudioRuntime() {
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+
+    const cursor = document.getElementById("cursor");
+    const label = document.getElementById("cursor-label");
+
+    if (!cursor || !label || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      return;
+    }
+
+    let x = window.innerWidth / 2;
+    let y = window.innerHeight / 2;
+    let targetX = x;
+    let targetY = y;
+    let frame = 0;
+
+    const onMove = (event: MouseEvent) => {
+      targetX = event.clientX;
+      targetY = event.clientY;
+    };
+
+    const onOver = (event: MouseEvent) => {
+      const target = event.target;
+
+      if (!(target instanceof Element)) {
+        cursor.dataset.hover = "";
+        label.textContent = "";
+        return;
+      }
+
+      const interactive = target.closest<HTMLElement>("[data-cursor]");
+
+      cursor.dataset.hover = interactive?.dataset.cursor ?? "";
+      label.textContent = interactive?.dataset.cursorLabel ?? "";
+    };
+
+    const tick = () => {
+      x += (targetX - x) * 0.22;
+      y += (targetY - y) * 0.22;
+      cursor.style.transform = `translate(${x}px, ${y}px)`;
+      frame = window.requestAnimationFrame(tick);
+    };
+
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mouseover", onOver);
+    frame = window.requestAnimationFrame(tick);
+
+    return () => {
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("mouseover", onOver);
+      window.cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  useEffect(() => {
+    const nodes = document.querySelectorAll<HTMLElement>(".reveal");
+
+    if (nodes.length === 0 || !("IntersectionObserver" in window)) {
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-in");
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -8% 0px" },
+    );
+
+    nodes.forEach((node) => observer.observe(node));
+
+    return () => observer.disconnect();
+  }, []);
+
+  return null;
+}
+
+function UtcTime() {
+  const [time, setTime] = useState("");
+
+  useEffect(() => {
+    const update = () => {
+      const now = new Date();
+      const utc = new Date(now.getTime() + now.getTimezoneOffset() * 60_000);
+      setTime(`${utc.toTimeString().slice(0, 5)} UTC`);
+    };
+
+    update();
+    const interval = window.setInterval(update, 30_000);
+
+    return () => window.clearInterval(interval);
+  }, []);
+
+  return <span className="mono">{time}</span>;
+}
+
 export default function HomePage() {
+  const repeatedMarqueeItems = [...marqueeItems, ...marqueeItems];
+
+  function handleServiceMove(event: ReactMouseEvent<HTMLAnchorElement>) {
+    if (window.matchMedia("(max-width: 900px)").matches) {
+      return;
+    }
+
+    const element = event.currentTarget;
+    const rect = element.getBoundingClientRect();
+    const preview = element.querySelector<HTMLElement>(".svc-preview");
+
+    if (!preview) {
+      return;
+    }
+
+    preview.style.setProperty("--mx", `${event.clientX - rect.left - 140}px`);
+    preview.style.setProperty("--my", `${event.clientY - rect.top - 90}px`);
+    preview.style.left = "0";
+    preview.style.top = "0";
+  }
+
   return (
     <>
+      <StudioRuntime />
       <SiteHeader />
-      <main className="studio-page">
-        <div id="top-sentinel" className="top-sentinel" aria-hidden="true" />
 
-        <section className="hero-section section-frame" id="top">
-          <div className="section-aura hero-aura" aria-hidden="true" />
-          <div className="section-grid-lines" aria-hidden="true" />
+      <main>
+        <section className="hero" id="top">
+          <div className="shell">
+            <div className="hero-status">
+              <span className="hero-status-pill">
+                <span className="hero-status-dot" />
+                <span className="mono">Software studio · web · mobile · AI · automation</span>
+              </span>
+              <div className="hero-status-right">
+                <UtcTime />
+                <span className="mono">{"// worldwide, async"}</span>
+              </div>
+            </div>
 
-          <div className="shell hero-grid">
-            <div className="hero-copy">
-              <p className="eyebrow">Software studio / web · mobile · AI · automation</p>
-              <h1 className="display-title">
-                Ship the <span>software your business actually needs.</span>
-              </h1>
+            <h1 className="hero-h">
+              <span className="word">
+                <span>Ship</span>
+              </span>{" "}
+              <span className="word">
+                <span>the</span>
+              </span>{" "}
+              <span className="word">
+                <span className="serif">software</span>
+              </span>{" "}
+              <span className="word">
+                <span>your business</span>
+              </span>{" "}
+              <span className="word">
+                <span className="serif">needs.</span>
+              </span>
+            </h1>
+
+            <div className="hero-under reveal">
               <p className="hero-lead">
-                We design, build, and harden web platforms, mobile apps, and AI automations —
-                whether you start from zero or fix what&apos;s already in production.
+                We design, build, and harden <em>web platforms</em>, <em>mobile apps</em>, and{" "}
+                <em>AI automations</em> — whether you start from zero or fix what&apos;s already in
+                production.
               </p>
-              <p className="hero-meta">
-                8 years of product engineering · senior team · one point of accountability
-              </p>
-
-              <div className="hero-actions">
-                <MagneticLink className="button button-accent" href="#contact">
-                  <span>Start a project</span>
-                  <ArrowUpRight size={16} weight="bold" />
-                </MagneticLink>
-                <MagneticLink className="button button-secondary" href="#workflow">
-                  <span>See how we work</span>
-                  <ArrowRight size={16} weight="bold" />
-                </MagneticLink>
+              <div className="hero-meta">
+                <span className="mono">[ 8 years · product engineering ]</span>
+                <span>
+                  <b>Senior team</b> · one point of accountability
+                </span>
+                <span className="mono">One crew across four lanes</span>
               </div>
-
-              <div className="marker-row hero-marker-row">
-                {heroMarkers.map((marker) => (
-                  <span className="marker-chip" key={marker}>
-                    {marker}
-                  </span>
-                ))}
-              </div>
+              <div className="hero-scroll-hint mono">Scroll to read</div>
             </div>
 
-            <div className="hero-visual-shell">
-              <HeroVisual />
-            </div>
-          </div>
-        </section>
-
-        <section className="section-frame capabilities-section" id="services">
-          <div className="shell section-block">
-            <div className="section-heading">
-              <p className="eyebrow">What we do</p>
-              <h2 className="section-title">Four directions, one team behind them.</h2>
-              <p className="section-copy">
-                Take a product from zero or rebuild the part that&apos;s slowing you down. You get
-                one senior crew across all four.
-              </p>
-            </div>
-
-            <div className="capability-list">
-              {capabilities.map((capability) => (
-                <article className="capability-row" key={capability.title}>
-                  <div className="capability-index">{capability.index}</div>
-                  <div className="capability-icon" aria-hidden="true">
-                    {capability.icon}
-                  </div>
-                  <div className="capability-main">
-                    <h3>{capability.title}</h3>
-                    <p>{capability.description}</p>
-                    <ul className="capability-focus-list">
-                      {capability.focus.map((item) => (
-                        <li key={item}>{item}</li>
-                      ))}
-                    </ul>
-                  </div>
-                  <div className="capability-meta">{capability.meta}</div>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className="section-frame process-section" id="workflow">
-          <div className="shell process-shell">
-            <div className="section-heading">
-              <p className="eyebrow">How we work</p>
-              <h2 className="section-title">A process built over 8 years of shipping products.</h2>
-              <p className="section-copy">
-                Every stage has a clear output and a clear owner. No phase exists for theater —
-                each one removes a specific risk before it hits production.
-              </p>
-            </div>
-
-            <ProcessStack steps={processSteps} />
-
-            <div className="marker-row process-marker-row">
-              {workflowMarkers.map((marker) => (
-                <span className="marker-chip" key={marker}>
+            <div className="hero-marker-row">
+              {marqueeItems.slice(0, 5).map((marker) => (
+                <span className="marker-pill" key={marker}>
                   {marker}
                 </span>
               ))}
@@ -357,36 +430,155 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="section-frame automation-section" id="ai">
-          <div className="shell section-block">
-            <div className="section-heading">
-              <p className="eyebrow">AI &amp; automation</p>
-              <h2 className="section-title">AI automation that actually returns money.</h2>
-              <p className="section-copy">
+        <div className="marquee" data-cursor="drag" data-cursor-label="Drag">
+          <div className="marquee-track">
+            {repeatedMarqueeItems.map((item, index) => (
+              <span className="marquee-item" key={`${item}-${index}`}>
+                <span>{item}</span>
+                <span className="bullet" />
+              </span>
+            ))}
+          </div>
+        </div>
+
+        <section className="sec" id="services">
+          <div className="shell">
+            <div className="sec-label reveal">
+              <span className="sec-label-num">02 / Services</span>
+              <span className="sec-label-dot" />
+              <span className="mono">What we do</span>
+            </div>
+            <h2 className="sec-title reveal">
+              Four <span className="serif">directions</span>, one team behind them.
+            </h2>
+            <p className="sec-kicker reveal">
+              Take a product from zero or rebuild the part that&apos;s slowing you down. You get
+              one senior crew across all four.
+            </p>
+            <div className="svc-list">
+              {capabilities.map((capability) => (
+                <a
+                  className="svc-row"
+                  href="#contact"
+                  key={capability.index}
+                  data-cursor="link"
+                  onMouseMove={handleServiceMove}
+                >
+                  <span className="svc-row-num">{capability.index}</span>
+                  <div>
+                    <h3 className="svc-row-title">{capability.title}</h3>
+                    <ul className="svc-focus">
+                      {capability.focus.map((item) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ul>
+                  </div>
+                  <p className="svc-row-desc">{capability.description}</p>
+                  <span className="svc-row-arrow" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                      <path d="M7 17 17 7M9 7h8v8" />
+                    </svg>
+                  </span>
+                  <span className="svc-preview">
+                    <span className="svc-preview-inner">
+                      <span className="svc-preview-label">{capability.meta}</span>
+                    </span>
+                  </span>
+                </a>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="proc sec" id="workflow">
+          <div className="shell">
+            <div className="sec-label reveal">
+              <span className="sec-label-num">03 / Workflow</span>
+              <span className="sec-label-dot" />
+              <span className="mono">How we work</span>
+            </div>
+            <h2 className="sec-title reveal">
+              A <span className="serif">process</span> built over 8 years of shipping products.
+            </h2>
+            <p className="sec-kicker reveal">
+              Every stage has a clear output and a clear owner. No phase exists for theater — each
+              one removes a specific risk before it hits production.
+            </p>
+          </div>
+
+          <div className="proc-track" data-cursor="drag" data-cursor-label="Drag">
+            {processSteps.map((step) => (
+              <article className="proc-card" key={step.index}>
+                <span className="mono">{step.index} · Phase</span>
+                <span className="proc-card-num">{step.index}</span>
+                <h3 className="proc-card-title">{step.title}</h3>
+                <p className="proc-card-desc">{step.summary}</p>
+                <p className="proc-card-desc proc-card-detail">{step.detail}</p>
+                <div className="proc-card-tags">
+                  {step.cadence.split(" · ").map((tag) => (
+                    <span className="proc-card-tag" key={tag}>
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section className="ai" id="ai">
+          <div className="shell">
+            <div className="sec-label reveal">
+              <span className="sec-label-num">04 / AI &amp; Automation</span>
+              <span className="sec-label-dot" />
+              <span className="mono">Deep dive</span>
+            </div>
+
+            <div className="ai-head">
+              <h2 className="sec-title reveal">
+                AI <span className="serif">automation</span> that actually returns money.
+              </h2>
+              <p className="sec-kicker reveal">
                 Most &quot;AI projects&quot; fail because they automate the wrong thing. We start
                 by finding the processes where automation has real ROI, then build the system
                 around them.
               </p>
             </div>
 
-            <div className="automation-grid">
-              <div className="automation-copy">
-                <AutomationPhases phases={automationPhases} />
-              </div>
+            <div className="ai-steps reveal">
+              {automationPhases.map((phase) => (
+                <div className="ai-step" key={phase.step}>
+                  <span className="ai-step-num">{phase.step}</span>
+                  <h3 className="ai-step-title">{phase.title}</h3>
+                  <p className="ai-step-desc">{phase.copy}</p>
+                </div>
+              ))}
+            </div>
 
-              <div>
-                <AutomationScene />
+            <div className="ai-viz reveal">
+              <div className="ai-viz-label">
+                <span className="mono">Signal lanes · live</span>
+                <span className="mono">audit → target → architecture → build</span>
+              </div>
+              <div className="ai-viz-lanes">
+                {["audit", "value", "architecture", "build"].map((lane) => (
+                  <div className="ai-viz-lane" key={lane}>
+                    <span className="mono">{lane}</span>
+                    <div className="ai-viz-lane-bar" />
+                    <span className="mono">OK</span>
+                  </div>
+                ))}
               </div>
             </div>
 
-            <article className="soc-card">
+            <article className="soc-card reveal">
               <div className="soc-copy">
-                <p className="eyebrow">SOC 2 readiness</p>
-                <h3>Infrastructure prepared for audit, not patched the week before.</h3>
+                <span className="mono soc-label">SOC 2 technical audit</span>
+                <h3>We handle the technical audit and refactor layer, not the compliance program.</h3>
                 <p>
-                  We set up the controls, logging, access policies, and vendor posture so your
-                  SOC 2 Type I or Type II audit doesn&apos;t become a fire drill. Works for new
-                  builds and for existing systems that need to become compliant.
+                  If a system needs SOC 2-related cleanup, we audit the code and infrastructure,
+                  identify technical blockers, and refactor the risky parts. We do not sell
+                  readiness packages, policy programs, or audit-management work.
                 </p>
               </div>
               <ul className="soc-list">
@@ -398,83 +590,122 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="section-frame value-section" id="why">
-          <div className="shell section-block">
-            <div className="section-heading">
-              <p className="eyebrow">Why teams pick NMC</p>
-              <h2 className="section-title">The boring reasons that actually matter.</h2>
-              <p className="section-copy">
-                No awards wall, no ping-pong table. Just the things that decide whether a project
-                ships well.
-              </p>
+        <section className="sec" id="why">
+          <div className="shell">
+            <div className="sec-label reveal">
+              <span className="sec-label-num">05 / Why NMC</span>
+              <span className="sec-label-dot" />
+              <span className="mono">The boring reasons</span>
             </div>
-
-            <ValueGrid items={whyItems} />
-
-            <div className="marker-row value-marker-row">
-              {whyMarkers.map((marker) => (
-                <span className="marker-chip" key={marker}>
-                  {marker}
-                </span>
+            <h2 className="sec-title reveal">
+              The boring reasons that <span className="serif">actually</span> matter.
+            </h2>
+            <p className="sec-kicker reveal">
+              No awards wall, no ping-pong table. Just the things that decide whether a project
+              ships well.
+            </p>
+            <div className="why-grid reveal">
+              {whyItems.map((item) => (
+                <article className="why-card" key={item.index}>
+                  <span className="why-card-index">{item.index}</span>
+                  <h3 className="why-card-title">{item.title}</h3>
+                  <p className="why-card-copy">{item.copy}</p>
+                </article>
               ))}
             </div>
           </div>
         </section>
 
-        <section className="section-frame faq-section" id="faq">
-          <div className="shell section-block">
-            <div className="section-heading">
-              <p className="eyebrow">FAQ</p>
-              <h2 className="section-title">Answers before you ask.</h2>
+        <section className="faq sec" id="faq">
+          <div className="shell">
+            <div className="sec-label reveal">
+              <span className="sec-label-num">06 / FAQ</span>
+              <span className="sec-label-dot" />
+              <span className="mono">Q&amp;A</span>
             </div>
-
-            <FaqAccordion items={faqItems} />
+            <h2 className="sec-title reveal">
+              Answers <span className="serif">before</span> you ask.
+            </h2>
+            <div className="faq-list reveal">
+              {faqItems.map((item, index) => (
+                <details className="faq-item" key={item.question} open={index === 0}>
+                  <summary className="faq-q" data-cursor="link">
+                    <span>{item.question}</span>
+                    <span className="faq-toggle" aria-hidden="true">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                        <path d="M12 5v14M5 12h14" />
+                      </svg>
+                    </span>
+                  </summary>
+                  <p className="faq-a">{item.answer}</p>
+                </details>
+              ))}
+            </div>
           </div>
         </section>
 
-        <section className="section-frame contact-section" id="contact">
-          <div className="shell contact-grid">
-            <div className="contact-copy">
-              <p className="eyebrow">Start the conversation</p>
-              <h2 className="section-title">Tell us what you&apos;re trying to ship.</h2>
-              <p className="section-copy">
-                A short note is enough — current problem, rough timeline, what you&apos;ve already
-                tried. We reply within one working day.
-              </p>
-              <div className="contact-direct-row">
-                <a className="contact-email-link" href={`mailto:${CONTACT_EMAIL}`}>
-                  {CONTACT_EMAIL}
-                </a>
-                <CopyEmail />
-              </div>
-              <div className="contact-marker">
-                Working worldwide · usually reply within one working day
-              </div>
+        <section className="contact sec" id="contact">
+          <div className="shell">
+            <div className="sec-label reveal">
+              <span className="sec-label-num">07 / Contact</span>
+              <span className="sec-label-dot" />
+              <span className="mono">Start</span>
             </div>
-
-            <div>
-              <ContactForm />
+            <h2 className="contact-h reveal">
+              Tell us what <span className="serif">you&apos;re</span> trying to ship.
+            </h2>
+            <div className="contact-grid reveal">
+              <div className="contact-left">
+                <p className="sec-kicker contact-kicker">
+                  A short note is enough — current problem, rough timeline, what you&apos;ve already
+                  tried. We reply within one working day.
+                </p>
+                <div className="contact-direct">
+                  <a
+                    className="contact-mail-btn"
+                    href={`mailto:${CONTACT_EMAIL}`}
+                    data-cursor="mag"
+                    data-cursor-label="Write"
+                  >
+                    <span>{CONTACT_EMAIL}</span>
+                    <span className="contact-mail-btn-arrow" aria-hidden="true">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
+                        <path d="M7 17 17 7M9 7h8v8" />
+                      </svg>
+                    </span>
+                  </a>
+                  <CopyEmail />
+                </div>
+                <p className="mono contact-note">Working worldwide · usually reply within one working day</p>
+              </div>
+              <div>
+                <ContactForm />
+              </div>
             </div>
           </div>
         </section>
       </main>
 
-      <footer className="site-footer">
-        <div className="shell site-footer-content">
-          <div className="site-footer-brand">
-            <strong>NMC</strong>
-            <span>Software, mobile and AI engineering studio. Working worldwide.</span>
-            <span className="site-footer-legal">
-              Aleksandr Nemkov, IE · Registered address: N 31g, floor 0, office space N3,
-              Meskheti str., Borjomi 1200, Georgia
-            </span>
-          </div>
-          <div className="site-footer-meta">
-            <span>© 2026 NMC</span>
-            <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
-          </div>
+      <footer className="ftr">
+        <div className="shell ftr-row">
+          <span>© 2026 NMC · Software, mobile and AI engineering studio</span>
+          <span>Working worldwide</span>
+          <a href={`mailto:${CONTACT_EMAIL}`} data-cursor="link">
+            {CONTACT_EMAIL}
+          </a>
+          <span className="ftr-legal">
+            Aleksandr Nemkov, IE · Registered address: N 31g, floor 0, office space N3,
+            Meskheti str., Borjomi 1200, Georgia
+          </span>
         </div>
       </footer>
+
+      <div className="cursor" id="cursor" aria-hidden="true">
+        <span className="cursor-dot" />
+        <span className="cursor-ring" />
+        <span className="cursor-label" id="cursor-label" />
+      </div>
+      <div className="grain" aria-hidden="true" />
     </>
   );
 }

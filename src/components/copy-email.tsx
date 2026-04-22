@@ -31,9 +31,11 @@ export function CopyEmail({ email = CONTACT_EMAIL }: CopyEmailProps) {
 
       await navigator.clipboard.writeText(email);
       setCopied(true);
+
       if (timeoutRef.current) {
         window.clearTimeout(timeoutRef.current);
       }
+
       timeoutRef.current = window.setTimeout(() => setCopied(false), 1600);
     } catch {
       window.location.href = `mailto:${email}`;
@@ -44,17 +46,14 @@ export function CopyEmail({ email = CONTACT_EMAIL }: CopyEmailProps) {
     <button
       aria-label={copied ? "Email copied" : `Copy ${email} to clipboard`}
       className="copy-email"
+      data-cursor="link"
       data-state={copied ? "copied" : "idle"}
       onClick={handleCopy}
       type="button"
     >
-      <span className="copy-email-label">{copied ? "Copied" : "Copy email"}</span>
-      <span className="copy-email-icon" aria-hidden="true">
-        {copied ? (
-          <Check size={16} weight="bold" />
-        ) : (
-          <CopySimple size={16} weight="bold" />
-        )}
+      <span>{copied ? "Copied" : "Copy email"}</span>
+      <span aria-hidden="true">
+        {copied ? <Check size={16} weight="bold" /> : <CopySimple size={16} weight="bold" />}
       </span>
     </button>
   );

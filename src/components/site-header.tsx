@@ -76,9 +76,15 @@ export function SiteHeader() {
         </nav>
 
         <div className="hdr-actions">
-          <a className="hdr-cta" href="#contact" data-cursor="mag" data-cursor-label="Write">
+          <a
+            aria-label="Start a project"
+            className="hdr-cta"
+            href="#contact"
+            data-cursor="mag"
+            data-cursor-label="Write"
+          >
             <span className="hdr-cta-dot" />
-            <span>Start a project</span>
+            <span className="hdr-cta-text">Start a project</span>
             <ArrowUpRight size={14} weight="bold" />
           </a>
         </div>

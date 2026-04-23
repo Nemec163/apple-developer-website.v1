@@ -394,10 +394,13 @@ export default function HomePage() {
                 <span>the</span>
               </span>{" "}
               <span className="word">
-                <span className="serif">software</span>
+                <span className="serif display-gap-after">software</span>
               </span>{" "}
               <span className="word">
-                <span>your business</span>
+                <span>your</span>
+              </span>{" "}
+              <span className="word">
+                <span>business</span>
               </span>{" "}
               <span className="word">
                 <span className="serif">needs.</span>
@@ -498,7 +501,8 @@ export default function HomePage() {
               <span className="mono">How we work</span>
             </div>
             <h2 className="sec-title reveal">
-              A <span className="serif">process</span> built over 8 years of shipping products.
+              A <span className="serif display-gap-after">process</span>{" "}
+              built over 8 years of shipping products.
             </h2>
             <p className="sec-kicker reveal">
               Every stage has a clear output and a clear owner. No phase exists for theater — each
@@ -536,7 +540,8 @@ export default function HomePage() {
 
             <div className="ai-head">
               <h2 className="sec-title reveal">
-                AI <span className="serif">automation</span> that actually returns money.
+                AI <span className="serif display-gap-after">automation</span>{" "}
+                that actually returns money.
               </h2>
               <p className="sec-kicker reveal">
                 Most &quot;AI projects&quot; fail because they automate the wrong thing. We start
@@ -598,7 +603,8 @@ export default function HomePage() {
               <span className="mono">The boring reasons</span>
             </div>
             <h2 className="sec-title reveal">
-              The boring reasons that <span className="serif">actually</span> matter.
+              The boring reasons that <span className="serif display-gap-after">actually</span>{" "}
+              matter.
             </h2>
             <p className="sec-kicker reveal">
               No awards wall, no ping-pong table. Just the things that decide whether a project
@@ -624,7 +630,8 @@ export default function HomePage() {
               <span className="mono">Q&amp;A</span>
             </div>
             <h2 className="sec-title reveal">
-              Answers <span className="serif">before</span> you ask.
+              Answers <span className="serif display-gap-after">before</span>{" "}
+              you ask.
             </h2>
             <div className="faq-list reveal">
               {faqItems.map((item, index) => (
@@ -652,7 +659,8 @@ export default function HomePage() {
               <span className="mono">Start</span>
             </div>
             <h2 className="contact-h reveal">
-              Tell us what <span className="serif">you&apos;re</span> trying to ship.
+              Tell us what <span className="serif display-gap-after">you&apos;re</span>{" "}
+              trying to ship.
             </h2>
             <div className="contact-grid reveal">
               <div className="contact-left">

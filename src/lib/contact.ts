@@ -108,16 +108,27 @@ export function getInquiryLabel(value: InquiryType) {
   return INQUIRY_OPTIONS.find((option) => option.value === value)?.label ?? value;
 }
 
+function escapeTelegramHtml(value: string) {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;");
+}
+
 export function buildTelegramMessage(payload: ContactPayload) {
+  const company = payload.company
+    ? escapeTelegramHtml(payload.company)
+    : "<i>Not provided</i>";
+
   return [
-    "New inquiry — NMC",
-    "──────────────────",
-    `Type: ${getInquiryLabel(payload.inquiryType)}`,
-    `Name: ${payload.name}`,
-    `Email: ${payload.email}`,
-    `Company: ${payload.company || "—"}`,
+    "<b>New inquiry — NMC</b>",
     "",
-    "Message:",
-    payload.message,
+    `<b>Type:</b> ${escapeTelegramHtml(getInquiryLabel(payload.inquiryType))}`,
+    `<b>Name:</b> ${escapeTelegramHtml(payload.name)}`,
+    `<b>Email:</b> ${escapeTelegramHtml(payload.email)}`,
+    `<b>Company:</b> ${company}`,
+    "",
+    "<b>Message:</b>",
+    escapeTelegramHtml(payload.message),
   ].join("\n");
 }

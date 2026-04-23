@@ -54,9 +54,32 @@ test("buildTelegramMessage includes fallback for empty company", () => {
 
   const message = buildTelegramMessage(result.data!);
 
-  assert.match(message, /Type: General/);
-  assert.match(message, /Company: —/);
-  assert.match(message, /Message:\nGeneral question about collaboration and timelines\./);
+  assert.match(message, /<b>Type:<\/b> General/);
+  assert.match(message, /<b>Company:<\/b> <i>Not provided<\/i>/);
+  assert.match(
+    message,
+    /<b>Message:<\/b>\nGeneral question about collaboration and timelines\./,
+  );
+});
+
+test("buildTelegramMessage escapes HTML-sensitive user input", () => {
+  const result = validateContactPayload({
+    name: "Alex <Founder>",
+    email: "hello@nmc.wtf",
+    company: "R&D > Ops",
+    inquiryType: "general",
+    message: "Need <AI> & automation support.",
+    consent: true,
+    hp_field: "",
+  });
+
+  assert.ok(result.data);
+
+  const message = buildTelegramMessage(result.data!);
+
+  assert.match(message, /Alex &lt;Founder&gt;/);
+  assert.match(message, /R&amp;D &gt; Ops/);
+  assert.match(message, /Need &lt;AI&gt; &amp; automation support\./);
 });
 
 test("validateContactPayload accepts the expanded inquiry types", () => {

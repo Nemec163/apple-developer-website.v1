@@ -1,0 +1,16 @@
+.git
+.next
+node_modules
+output
+.omx
+.omc
+.playwright-cli
+coverage
+dist
+out
+tsconfig.tsbuildinfo
+CONTENT_PLAN.md
+NMC Design System
+deploy-*.zip
+*.log
+.DS_Store

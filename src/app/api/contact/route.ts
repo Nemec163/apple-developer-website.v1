@@ -134,6 +134,7 @@ export async function POST(request: NextRequest) {
     body: JSON.stringify({
       chat_id: chatId,
       text: buildTelegramMessage(data),
+      parse_mode: "HTML",
       disable_web_page_preview: true,
     }),
   });

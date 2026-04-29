@@ -17,17 +17,28 @@ export default function Icon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          borderRadius: 16,
-          border: "1px solid rgba(138, 164, 255, 0.22)",
-          background:
-            "radial-gradient(circle at 25% 20%, rgba(77, 228, 198, 0.18), transparent 45%), linear-gradient(180deg, #091021 0%, #0a1225 100%)",
-          color: "#7ff7de",
-          fontSize: 20,
-          fontWeight: 700,
-          letterSpacing: "-1.2px",
+          borderRadius: 14,
+          border: "1px solid rgba(245, 245, 240, 0.18)",
+          background: "linear-gradient(180deg, #111111 0%, #070707 100%)",
         }}
       >
-        NMC
+        <div
+          style={{
+            width: 40,
+            height: 40,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            borderRadius: "50%",
+            background: "#f5f5f0",
+            color: "#0a0a0a",
+            fontSize: 24,
+            fontWeight: 900,
+            letterSpacing: "-1.2px",
+          }}
+        >
+          N
+        </div>
       </div>
     ),
     size,

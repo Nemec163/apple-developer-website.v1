@@ -17,17 +17,28 @@ export default function AppleIcon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          borderRadius: 44,
-          border: "2px solid rgba(138, 164, 255, 0.22)",
-          background:
-            "radial-gradient(circle at 24% 18%, rgba(77, 228, 198, 0.18), transparent 42%), linear-gradient(180deg, #091021 0%, #0a1225 100%)",
-          color: "#7ff7de",
-          fontSize: 56,
-          fontWeight: 700,
-          letterSpacing: "-3.2px",
+          borderRadius: 40,
+          border: "2px solid rgba(245, 245, 240, 0.18)",
+          background: "linear-gradient(180deg, #111111 0%, #070707 100%)",
         }}
       >
-        NMC
+        <div
+          style={{
+            width: 112,
+            height: 112,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            borderRadius: "50%",
+            background: "#f5f5f0",
+            color: "#0a0a0a",
+            fontSize: 68,
+            fontWeight: 900,
+            letterSpacing: "-3.4px",
+          }}
+        >
+          N
+        </div>
       </div>
     ),
     size,

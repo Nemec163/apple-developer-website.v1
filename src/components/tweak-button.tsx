@@ -291,7 +291,6 @@ export function TweakButton() {
 
   function handleColorCommit(event: ChangeEvent<HTMLInputElement>) {
     updateColor(normalizeHex(event.currentTarget.value) ?? DEFAULT_COLOR);
-    closeTweak();
   }
 
   return (
@@ -315,10 +314,10 @@ export function TweakButton() {
               type="color"
               value={color}
             />
-            <label className="tweak-label mono" htmlFor={inputId}>
-              color
-            </label>
           </div>
+          <span className="tweak-hex" aria-hidden="true">
+            {color.slice(1)}
+          </span>
         </div>
         <button
           aria-controls={panelId}

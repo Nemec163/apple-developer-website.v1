@@ -5,6 +5,7 @@ import {
   type Dispatch,
   type MouseEvent as ReactMouseEvent,
   type SetStateAction,
+  useCallback,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -255,6 +256,34 @@ const marqueeItems = [
 ];
 
 const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
+const stackBestStorageKey = "nmc:perfect-build-best";
+const stackBaseWidth = 0.76;
+const stackMinWidth = 0.045;
+const stackPerfectThreshold = 0.024;
+const stackBaseSpeed = 0.72;
+const stackMaxSpeed = 1.58;
+
+type StackPhase = "ready" | "playing" | "over";
+
+type StackBlock = {
+  id: number;
+  x: number;
+  width: number;
+  layer: number;
+  perfect?: boolean;
+};
+
+type MovingStackBlock = StackBlock & {
+  direction: number;
+};
+
+type StackCut = {
+  id: number;
+  x: number;
+  width: number;
+  layer: number;
+  side: "left" | "right";
+};
 
 function clamp(value: number, min = 0, max = 1) {
   return Math.min(max, Math.max(min, value));
@@ -1575,14 +1604,387 @@ function AiSection() {
   );
 }
 
+function StackGameModal({ onClose }: { onClose: () => void }) {
+  const nextIdRef = useRef(1);
+  const speedRef = useRef(stackBaseSpeed);
+  const cutTimeoutsRef = useRef<number[]>([]);
+  const [phase, setPhase] = useState<StackPhase>("ready");
+  const [blocks, setBlocks] = useState<StackBlock[]>([
+    { id: 0, x: 0.5, width: stackBaseWidth, layer: 0 },
+  ]);
+  const [moving, setMoving] = useState<MovingStackBlock | null>(null);
+  const [cuts, setCuts] = useState<StackCut[]>([]);
+  const [score, setScore] = useState(0);
+  const [best, setBest] = useState(() => {
+    if (typeof window === "undefined") {
+      return 0;
+    }
+
+    const saved = window.localStorage.getItem(stackBestStorageKey);
+    const parsed = saved ? Number.parseInt(saved, 10) : 0;
+
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+  });
+  const [combo, setCombo] = useState(0);
+  const [impact, setImpact] = useState(0);
+
+  useEffect(() => {
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      cutTimeoutsRef.current.forEach((timeoutId) => window.clearTimeout(timeoutId));
+    };
+  }, []);
+
+  const startGame = useCallback(() => {
+    const baseBlock = { id: 0, x: 0.5, width: stackBaseWidth, layer: 0 };
+
+    nextIdRef.current = 1;
+    speedRef.current = stackBaseSpeed;
+    setBlocks([baseBlock]);
+    setCuts([]);
+    setScore(0);
+    setCombo(0);
+    setPhase("playing");
+    setMoving({
+      id: nextIdRef.current,
+      x: stackBaseWidth / 2,
+      width: stackBaseWidth,
+      layer: 1,
+      direction: 1,
+    });
+    nextIdRef.current += 1;
+    setImpact((current) => current + 1);
+  }, []);
+
+  const finishGame = useCallback((finalScore: number) => {
+    setPhase("over");
+    setMoving(null);
+    setCombo(0);
+    setImpact((current) => current + 1);
+    setBest((current) => {
+      const nextBest = Math.max(current, finalScore);
+      window.localStorage.setItem(stackBestStorageKey, String(nextBest));
+
+      return nextBest;
+    });
+  }, []);
+
+  const placeBlock = useCallback(() => {
+    if (phase !== "playing" || !moving) {
+      startGame();
+      return;
+    }
+
+    const previousBlock = blocks[blocks.length - 1];
+    const previousLeft = previousBlock.x - previousBlock.width / 2;
+    const previousRight = previousBlock.x + previousBlock.width / 2;
+    const movingLeft = moving.x - moving.width / 2;
+    const movingRight = moving.x + moving.width / 2;
+    const isPerfect =
+      Math.abs(moving.x - previousBlock.x) <=
+      Math.max(stackPerfectThreshold, previousBlock.width * 0.035);
+
+    const placedLeft = isPerfect ? previousLeft : Math.max(previousLeft, movingLeft);
+    const placedRight = isPerfect ? previousRight : Math.min(previousRight, movingRight);
+    const placedWidth = placedRight - placedLeft;
+
+    if (placedWidth <= stackMinWidth) {
+      finishGame(score);
+      return;
+    }
+
+    const placedBlock: StackBlock = {
+      id: moving.id,
+      x: (placedLeft + placedRight) / 2,
+      width: isPerfect ? previousBlock.width : placedWidth,
+      layer: moving.layer,
+      perfect: isPerfect,
+    };
+    const nextScore = score + 1;
+    const nextCombo = isPerfect ? combo + 1 : 0;
+
+    if (!isPerfect) {
+      const cutWidth = Math.max(0, moving.width - placedWidth);
+
+      if (cutWidth > 0.01) {
+        const cutOnLeft = moving.x < previousBlock.x;
+        const cutLeft = cutOnLeft ? movingLeft : placedRight;
+        const cutBlock: StackCut = {
+          id: nextIdRef.current,
+          x: cutLeft + cutWidth / 2,
+          width: cutWidth,
+          layer: moving.layer,
+          side: cutOnLeft ? "left" : "right",
+        };
+
+        nextIdRef.current += 1;
+        setCuts((current) => [...current, cutBlock]);
+        const timeoutId = window.setTimeout(() => {
+          setCuts((current) => current.filter((item) => item.id !== cutBlock.id));
+          cutTimeoutsRef.current = cutTimeoutsRef.current.filter((item) => item !== timeoutId);
+        }, 760);
+        cutTimeoutsRef.current.push(timeoutId);
+      }
+    }
+
+    setBlocks((current) => [...current, placedBlock]);
+    setScore(nextScore);
+    setCombo(nextCombo);
+    setImpact((current) => current + 1);
+    speedRef.current = Math.min(
+      stackMaxSpeed,
+      stackBaseSpeed + nextScore * 0.036 + nextCombo * 0.018,
+    );
+
+    const nextDirection = placedBlock.layer % 2 === 0 ? 1 : -1;
+    setMoving({
+      id: nextIdRef.current,
+      x: nextDirection > 0 ? placedBlock.width / 2 : 1 - placedBlock.width / 2,
+      width: placedBlock.width,
+      layer: placedBlock.layer + 1,
+      direction: nextDirection,
+    });
+    nextIdRef.current += 1;
+  }, [blocks, combo, finishGame, moving, phase, score, startGame]);
+
+  useEffect(() => {
+    if (phase !== "playing") {
+      return;
+    }
+
+    let frame = 0;
+    let lastTime = performance.now();
+
+    const tick = (time: number) => {
+      const delta = Math.min(0.035, (time - lastTime) / 1000);
+      lastTime = time;
+
+      setMoving((current) => {
+        if (!current) {
+          return current;
+        }
+
+        const leftLimit = current.width / 2;
+        const rightLimit = 1 - current.width / 2;
+        let direction = current.direction;
+        let nextX = current.x + direction * speedRef.current * delta;
+
+        if (nextX >= rightLimit) {
+          nextX = rightLimit;
+          direction = -1;
+        } else if (nextX <= leftLimit) {
+          nextX = leftLimit;
+          direction = 1;
+        }
+
+        return { ...current, x: nextX, direction };
+      });
+
+      frame = window.requestAnimationFrame(tick);
+    };
+
+    frame = window.requestAnimationFrame(tick);
+
+    return () => window.cancelAnimationFrame(frame);
+  }, [phase, moving?.id]);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        onClose();
+        return;
+      }
+
+      if (event.code === "Space" || event.key === "Enter") {
+        const target = event.target;
+
+        if (
+          target instanceof HTMLElement &&
+          target.closest("button") &&
+          !target.closest(".stack-stage")
+        ) {
+          return;
+        }
+
+        event.preventDefault();
+        placeBlock();
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [onClose, placeBlock]);
+
+  const visibleBlocks = blocks.slice(-18);
+  const firstVisibleLayer = visibleBlocks[0]?.layer ?? 0;
+  const layerBottom = (layer: number) => `${(layer - firstVisibleLayer) * 18 + 24}px`;
+  const renderBlockStyle = (block: StackBlock) =>
+    ({
+      "--stack-x": `${block.x * 100}%`,
+      "--stack-width": `${block.width * 100}%`,
+      "--stack-bottom": layerBottom(block.layer),
+      "--stack-depth": `${(block.layer % 6) * 2}px`,
+    }) as MotionStyle;
+  const statusCopy =
+    phase === "over" ? "missed build" : phase === "playing" ? "tap to place" : "tap to start";
+
+  return (
+    <div className="stack-overlay" role="dialog" aria-modal="true" aria-labelledby="stack-title">
+      <div className="stack-modal">
+        <div className="stack-modal-top">
+          <div>
+            <span className="mono stack-eyebrow">Mini game</span>
+            <h3 id="stack-title">Perfect Build</h3>
+          </div>
+          <button className="stack-close" type="button" onClick={onClose} aria-label="Close game">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+
+        <div className="stack-scorebar" aria-live="polite">
+          <span>
+            <strong>{score}</strong>
+            <em>score</em>
+          </span>
+          <span>
+            <strong>{best}</strong>
+            <em>best</em>
+          </span>
+          <span data-hot={combo >= 3}>
+            <strong>{combo}</strong>
+            <em>combo</em>
+          </span>
+        </div>
+
+        <button
+          className="stack-stage"
+          type="button"
+          onClick={placeBlock}
+          data-phase={phase}
+          data-combo={combo >= 3 ? "hot" : "idle"}
+          aria-label="Tap to place the moving block"
+          autoFocus
+        >
+          <span className="stack-grid" aria-hidden="true" />
+          <span className="stack-impact" key={impact} aria-hidden="true" />
+          <span className="stack-tower" aria-hidden="true">
+            {visibleBlocks.map((block) => (
+              <span
+                className="stack-block"
+                data-perfect={block.perfect ? "true" : "false"}
+                key={block.id}
+                style={renderBlockStyle(block)}
+              />
+            ))}
+            {moving ? (
+              <span className="stack-block stack-block-moving" style={renderBlockStyle(moving)} />
+            ) : null}
+            {cuts.map((cut) => (
+              <span
+                className="stack-cut"
+                data-side={cut.side}
+                key={cut.id}
+                style={renderBlockStyle(cut)}
+              />
+            ))}
+          </span>
+          <span className="mono stack-status">{statusCopy}</span>
+          {phase === "over" ? <span className="stack-over">tap to rebuild</span> : null}
+        </button>
+
+        <div className="stack-actions">
+          <button className="stack-reset" type="button" onClick={startGame}>
+            Restart
+          </button>
+          <span className="mono">click · tap · space</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function PlaySection({ onOpenGame }: { onOpenGame: () => void }) {
+  const handlePlayMove = useCallback(
+    (event: ReactMouseEvent<HTMLButtonElement>) => {
+      const rect = event.currentTarget.getBoundingClientRect();
+      event.currentTarget.style.setProperty(
+        "--play-mx",
+        `${event.clientX - rect.left}px`,
+      );
+      event.currentTarget.style.setProperty(
+        "--play-my",
+        `${event.clientY - rect.top}px`,
+      );
+    },
+    [],
+  );
+
+  return (
+    <section className="play sec" id="play" data-screen-label="05 Play">
+      <div className="shell">
+        <button
+          className="play-card reveal"
+          type="button"
+          onClick={onOpenGame}
+          onMouseMove={handlePlayMove}
+          data-cursor="mag"
+          data-cursor-label="Play"
+        >
+          <span className="play-card-grid" aria-hidden="true" />
+          <span className="play-card-glow" aria-hidden="true" />
+
+          <span className="play-card-meta">
+            <span className="play-card-meta-left">
+              <span className="play-card-pulse" aria-hidden="true" />
+              <span className="mono">Mini game · Perfect Build</span>
+            </span>
+            <span className="mono play-card-num">05 / Play</span>
+          </span>
+
+          <span className="play-card-body">
+            <span className="play-card-headline">
+              Play the <span className="serif display-gap-after">game</span> if you want.
+            </span>
+            <span className="play-card-tower" aria-hidden="true">
+              <span />
+              <span />
+              <span />
+              <span />
+              <span />
+            </span>
+          </span>
+
+          <span className="play-card-foot">
+            <span className="play-card-copy">
+              Build clean. Hit perfect. Miss and the tower gets thinner.
+            </span>
+            <span className="play-card-cta">
+              <span>Open Perfect Build</span>
+              <span className="play-card-cta-arrow" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
+                  <path d="M7 17 17 7M9 7h8v8" />
+                </svg>
+              </span>
+            </span>
+          </span>
+        </button>
+      </div>
+    </section>
+  );
+}
+
 function WhySection() {
   const [ref, enterProgress] = useEnterProgress<HTMLElement>();
 
   return (
-    <section className="sec" id="why" data-screen-label="05 Why NMC" ref={ref}>
+    <section className="sec" id="why" data-screen-label="06 Why NMC" ref={ref}>
       <div className="shell">
         <div className="sec-label reveal">
-          <span className="sec-label-num">05 / Why NMC</span>
+          <span className="sec-label-num">06 / Why NMC</span>
           <span className="sec-label-dot" />
           <span className="mono">The boring reasons</span>
         </div>
@@ -1627,10 +2029,10 @@ function ContactSection() {
   ];
 
   return (
-    <section className="contact sec" id="contact" data-screen-label="07 Contact">
+    <section className="contact sec" id="contact" data-screen-label="08 Contact">
       <div className="shell">
         <div className="sec-label">
-          <span className="sec-label-num">07 / Contact</span>
+          <span className="sec-label-num">08 / Contact</span>
           <span className="sec-label-dot" />
           <span className="mono">Start</span>
         </div>
@@ -1693,10 +2095,10 @@ function ContactSection() {
 
 function FaqSection() {
   return (
-    <section className="faq sec" id="faq" data-screen-label="06 FAQ">
+    <section className="faq sec" id="faq" data-screen-label="07 FAQ">
       <div className="shell">
         <div className="sec-label reveal">
-          <span className="sec-label-num">06 / FAQ</span>
+          <span className="sec-label-num">07 / FAQ</span>
           <span className="sec-label-dot" />
           <span className="mono">Q&amp;A</span>
         </div>
@@ -1742,6 +2144,8 @@ function SiteFooter() {
 }
 
 export default function HomePage() {
+  const [isGameOpen, setIsGameOpen] = useState(false);
+
   return (
     <>
       <StudioRuntime />
@@ -1750,6 +2154,7 @@ export default function HomePage() {
       <SiteHeader />
       <PageProgress />
       <TweakButton />
+      {isGameOpen ? <StackGameModal onClose={() => setIsGameOpen(false)} /> : null}
 
       <main>
         <HeroSection />
@@ -1757,6 +2162,7 @@ export default function HomePage() {
         <ServicesSection />
         <ProcessSection />
         <AiSection />
+        <PlaySection onOpenGame={() => setIsGameOpen(true)} />
         <WhySection />
         <FaqSection />
         <ContactSection />

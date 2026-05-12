@@ -1,15 +1,19 @@
 :root {
+  --tweak-rgb: 245 245 240;
+  --tweak-canvas-rgb: 245,245,240;
   --bg: #0a0a0a;
   --bg-alt: #111111;
   --panel: #141414;
-  --fg: #f5f5f0;
-  --fg-dim: #8a8a84;
-  --fg-faint: #4a4a46;
-  --line: rgba(245, 245, 240, 0.12);
-  --line-2: rgba(245, 245, 240, 0.22);
-  --accent: #f5f5f0;
+  --fg: rgb(var(--tweak-rgb));
+  --fg-dim: rgb(var(--tweak-rgb) / 0.58);
+  --fg-faint: rgb(var(--tweak-rgb) / 0.32);
+  --line: rgb(var(--tweak-rgb) / 0.12);
+  --line-2: rgb(var(--tweak-rgb) / 0.22);
+  --accent: rgb(var(--tweak-rgb));
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --tweak-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --tweak-exit: cubic-bezier(0.55, 0, 0.84, 0);
   --content: 1640px;
   --gutter: clamp(20px, 3vw, 40px);
   --motion-x: 72vw;
@@ -71,8 +75,8 @@ main,
   pointer-events: none;
   overflow: hidden;
   background:
-    radial-gradient(ellipse at 76% 42%, rgba(245, 245, 240, 0.08), transparent 38%),
-    radial-gradient(ellipse at 20% 78%, rgba(245, 245, 240, 0.032), transparent 34%),
+    radial-gradient(ellipse at 76% 42%, rgb(var(--tweak-rgb) / 0.08), transparent 38%),
+    radial-gradient(ellipse at 20% 78%, rgb(var(--tweak-rgb) / 0.032), transparent 34%),
     linear-gradient(135deg, #080808, #0a0a0a 48%, #101010),
     #0a0a0a;
 }
@@ -91,8 +95,8 @@ main,
   inset: 0;
   z-index: 0;
   background:
-    radial-gradient(ellipse at 66% 44%, rgba(245, 245, 240, 0.045), transparent 42%),
-    linear-gradient(118deg, transparent 26%, rgba(245, 245, 240, 0.018) 48%, transparent 68%);
+    radial-gradient(ellipse at 66% 44%, rgb(var(--tweak-rgb) / 0.045), transparent 42%),
+    linear-gradient(118deg, transparent 26%, rgb(var(--tweak-rgb) / 0.018) 48%, transparent 68%);
   opacity: 0.46;
 }
 
@@ -108,16 +112,16 @@ main,
   background:
     radial-gradient(
       ellipse 520px 300px at var(--motion-x) var(--motion-y),
-      rgba(245, 245, 240, calc(0.24 * var(--motion-intensity))),
-      rgba(245, 245, 240, calc(0.08 * var(--motion-intensity))) 34%,
-      rgba(245, 245, 240, calc(0.026 * var(--motion-intensity))) 58%,
+      rgb(var(--tweak-rgb) / calc(0.24 * var(--motion-intensity))),
+      rgb(var(--tweak-rgb) / calc(0.08 * var(--motion-intensity))) 34%,
+      rgb(var(--tweak-rgb) / calc(0.026 * var(--motion-intensity))) 58%,
       transparent 76%
     ),
     linear-gradient(
       105deg,
       transparent calc(var(--motion-x) - 420px),
-      rgba(245, 245, 240, calc(0.14 * var(--motion-intensity))) calc(var(--motion-x) - 110px),
-      rgba(245, 245, 240, calc(0.06 * var(--motion-intensity))) var(--motion-x),
+      rgb(var(--tweak-rgb) / calc(0.14 * var(--motion-intensity))) calc(var(--motion-x) - 110px),
+      rgb(var(--tweak-rgb) / calc(0.06 * var(--motion-intensity))) var(--motion-x),
       transparent calc(var(--motion-x) + 420px)
     );
   mix-blend-mode: screen;
@@ -906,8 +910,8 @@ video {
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(rgba(245, 245, 240, 0.06) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(245, 245, 240, 0.06) 1px, transparent 1px);
+    linear-gradient(rgb(var(--tweak-rgb) / 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(var(--tweak-rgb) / 0.06) 1px, transparent 1px);
   background-size: 20px 20px;
 }
 
@@ -1733,7 +1737,7 @@ video {
   z-index: 60;
   height: 2px;
   pointer-events: none;
-  background: rgba(245, 245, 240, 0.06);
+  background: rgb(var(--tweak-rgb) / 0.06);
 }
 
 .page-prog-fill {
@@ -1757,6 +1761,246 @@ video {
   color: var(--fg-dim);
   pointer-events: none;
   backdrop-filter: blur(10px);
+}
+
+.tweak {
+  --tweak-size: 246px;
+  --tweak-radius: 123px;
+  --tweak-button: 62px;
+  --tweak-edge-x: 0px;
+  --tweak-edge-y: 0px;
+  --tweak-tuck: 68px;
+  --tweak-anchor-x: calc(var(--tweak-radius) + var(--tweak-edge-x) - var(--tweak-tuck));
+  --tweak-anchor-y: calc(var(--tweak-radius) + var(--tweak-edge-y) - var(--tweak-tuck));
+  position: fixed;
+  right: calc(var(--tweak-edge-x) - var(--tweak-tuck));
+  bottom: calc(var(--tweak-edge-y) - var(--tweak-tuck));
+  z-index: 80;
+  width: var(--tweak-size);
+  height: var(--tweak-size);
+  pointer-events: none;
+  overflow: visible;
+}
+
+.tweak-site-fx {
+  --tweak-size: 246px;
+  --tweak-radius: 123px;
+  --tweak-edge-x: 0px;
+  --tweak-edge-y: 0px;
+  --tweak-tuck: 68px;
+  --tweak-anchor-x: calc(var(--tweak-radius) + var(--tweak-edge-x) - var(--tweak-tuck));
+  --tweak-anchor-y: calc(var(--tweak-radius) + var(--tweak-edge-y) - var(--tweak-tuck));
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+  contain: paint;
+  isolation: isolate;
+}
+
+.tweak-wave-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.tweak-bloom {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: 50%;
+  background: var(--fg);
+  box-shadow:
+    0 24px 90px rgb(var(--tweak-rgb) / 0.16),
+    0 0 0 1px rgb(var(--tweak-rgb) / 0.08);
+  opacity: 0;
+  transform: scale(calc(var(--tweak-button) / var(--tweak-size)));
+  transform-origin: 50% 50%;
+  transition:
+    opacity 120ms ease-out,
+    transform 580ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.tweak[data-open="true"] .tweak-bloom {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.tweak:not([data-open="true"]) .tweak-bloom {
+  transition:
+    opacity 140ms ease-in,
+    transform 260ms var(--tweak-exit);
+}
+
+.tweak-toggle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: var(--tweak-button);
+  height: var(--tweak-button);
+  padding: 0;
+  border: 1px solid rgb(var(--tweak-rgb) / 0.28);
+  border-radius: 50%;
+  background: var(--fg);
+  color: var(--bg);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.62rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  text-indent: 0.08em;
+  text-transform: uppercase;
+  pointer-events: auto;
+  transform: translate(-50%, -50%);
+  transition:
+    background-color 160ms,
+    border-color 160ms,
+    color 160ms,
+    transform 220ms var(--ease),
+    box-shadow 220ms var(--ease);
+}
+
+.tweak-toggle:hover {
+  transform: translate(-50%, -50%) scale(1.03);
+}
+
+.tweak[data-open="true"] .tweak-toggle {
+  background: var(--bg);
+  border-color: var(--bg);
+  color: #f5f5f0;
+  box-shadow:
+    0 0 0 1px rgba(10, 10, 10, 0.18),
+    0 18px 42px rgba(10, 10, 10, 0.22);
+  transform: translate(-50%, -50%) scale(1.04);
+}
+
+.tweak-panel {
+  position: absolute;
+  top: 22px;
+  left: 50%;
+  z-index: 3;
+  width: 74px;
+  height: 74px;
+  display: grid;
+  place-items: center;
+  color: var(--bg);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%) translateY(8px) scale(0.84);
+  transform-origin: 50% 50%;
+  transition:
+    opacity 130ms ease-out,
+    transform 260ms var(--tweak-pop);
+}
+
+.tweak[data-open="true"] .tweak-panel {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0) scale(1);
+  transition-delay: 110ms;
+}
+
+.tweak:not([data-open="true"]) .tweak-panel {
+  transition:
+    opacity 100ms ease-in,
+    transform 180ms var(--tweak-exit);
+}
+
+.tweak-picker-shell {
+  position: relative;
+  width: 70px;
+  height: 70px;
+  display: grid;
+  place-items: center;
+}
+
+.tweak-picker {
+  width: 70px;
+  height: 70px;
+  padding: 0;
+  border: 1px solid rgba(10, 10, 10, 0.24);
+  border-radius: 50%;
+  background: transparent;
+  box-shadow:
+    inset 0 0 0 8px rgb(var(--tweak-rgb) / 0.74),
+    0 14px 42px rgba(10, 10, 10, 0.12);
+  overflow: hidden;
+}
+
+.tweak-label {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  color: var(--bg);
+  font-size: 0.54rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  line-height: 1;
+  pointer-events: none;
+  text-indent: 0.16em;
+  text-shadow: 0 1px 16px rgb(var(--tweak-rgb) / 0.72);
+  white-space: nowrap;
+}
+
+.tweak-picker::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.tweak-picker::-webkit-color-swatch {
+  border: 0;
+  border-radius: 50%;
+}
+
+.tweak-picker::-moz-color-swatch {
+  border: 0;
+  border-radius: 50%;
+}
+
+html[data-tweak-engaged="true"] .hdr-nav a:hover:not([data-active="true"]) {
+  background: transparent;
+  color: var(--fg-dim);
+}
+
+html[data-tweak-engaged="true"] .proc-card:hover {
+  background: var(--panel);
+  border-color: var(--line);
+  color: var(--fg);
+  transform: none;
+}
+
+html[data-tweak-engaged="true"] .proc-card:hover .proc-card-desc {
+  color: var(--fg-dim);
+}
+
+html[data-tweak-engaged="true"] .proc-card:hover .proc-card-tag {
+  border-color: var(--line-2);
+  color: var(--fg-dim);
+}
+
+html[data-tweak-engaged="true"] .why-card:hover {
+  background: var(--panel);
+  border-color: var(--line);
+  color: var(--fg);
+}
+
+html[data-tweak-engaged="true"] .why-card:hover .why-card-index,
+html[data-tweak-engaged="true"] .why-card:hover .why-card-copy {
+  color: var(--fg-dim);
+}
+
+html[data-tweak-engaged="true"] .faq-q:hover {
+  padding-left: 0;
+  color: var(--fg-dim);
+}
+
+html[data-tweak-engaged="true"] .faq-item[open] .faq-q:hover {
+  color: var(--fg);
 }
 
 .giant-bg {
@@ -1797,7 +2041,7 @@ video {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: rgba(245, 245, 240, 0.04);
+  color: rgb(var(--tweak-rgb) / 0.04);
   font-family: var(--font-display), system-ui, sans-serif;
   font-size: 62vw;
   font-weight: 900;
@@ -2006,7 +2250,7 @@ video {
 }
 
 .ai-viz-lane[data-state="run"] .ai-viz-lane-bar > span {
-  box-shadow: 0 0 12px rgba(245, 245, 240, 0.4);
+  box-shadow: 0 0 12px rgb(var(--tweak-rgb) / 0.4);
 }
 
 .ai-viz-lane-pct {

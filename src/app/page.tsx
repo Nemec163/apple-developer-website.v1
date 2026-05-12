@@ -15,6 +15,7 @@ import {
 import { ContactForm } from "@/components/contact-form";
 import { CopyEmail } from "@/components/copy-email";
 import { SiteHeader } from "@/components/site-header";
+import { TweakButton } from "@/components/tweak-button";
 import { CONTACT_EMAIL } from "@/lib/contact";
 
 const capabilities = [
@@ -421,6 +422,18 @@ function getCanPlayMotion() {
   return typeof window !== "undefined" && !window.matchMedia(reducedMotionQuery).matches;
 }
 
+function getCanvasTweakRgb() {
+  if (typeof window === "undefined") {
+    return "245,245,240";
+  }
+
+  const value = getComputedStyle(document.documentElement)
+    .getPropertyValue("--tweak-canvas-rgb")
+    .trim();
+
+  return /^\d{1,3},\d{1,3},\d{1,3}$/.test(value) ? value : "245,245,240";
+}
+
 function StudioRuntime() {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -710,6 +723,7 @@ function SiteMotionBackground() {
     let pointerY = window.innerHeight * 0.28;
     let smoothPointerX = pointerX;
     let smoothPointerY = pointerY;
+    let tweakRgb = getCanvasTweakRgb();
 
     const resize = () => {
       dpr = Math.min(1.5, window.devicePixelRatio || 1);
@@ -734,6 +748,11 @@ function SiteMotionBackground() {
       pointerY = event.clientY;
     };
 
+    const updateTweakRgb = () => {
+      tweakRgb = getCanvasTweakRgb();
+      lastRenderTime = 0;
+    };
+
     const rootStyle = getComputedStyle(document.documentElement);
     const displayFont = rootStyle.getPropertyValue("--font-display").trim() || "system-ui";
     const serifFont = rootStyle.getPropertyValue("--font-serif").trim() || "Georgia";
@@ -748,6 +767,7 @@ function SiteMotionBackground() {
       const automationReveal = smoothstep(0.48, 0.72, timeline);
       const closingReveal = smoothstep(0.68, 0.94, timeline);
       const cursorPulse = (Math.sin(seconds * 1.12) + 1) / 2;
+      const tint = (alpha: number) => `rgba(${tweakRgb},${alpha})`;
 
       const drawRule = (
         fromX: number,
@@ -766,7 +786,7 @@ function SiteMotionBackground() {
 
         context.save();
         context.globalAlpha = alpha;
-        context.strokeStyle = "rgba(245,245,240,0.82)";
+        context.strokeStyle = tint(0.82);
         context.lineWidth = lineWidth;
         context.lineCap = "butt";
         drawLineSegment(
@@ -792,7 +812,7 @@ function SiteMotionBackground() {
 
         context.save();
         context.globalAlpha = alpha;
-        context.strokeStyle = "rgba(245,245,240,0.74)";
+        context.strokeStyle = tint(0.74);
         context.lineWidth = 1;
 
         for (let index = 0; index < visible; index += 1) {
@@ -833,7 +853,7 @@ function SiteMotionBackground() {
         context.translate(x, y);
         context.rotate(rotation);
         context.globalAlpha = alpha * reveal;
-        context.fillStyle = "rgba(245,245,240,1)";
+        context.fillStyle = tint(1);
         context.textAlign = "center";
         context.textBaseline = "middle";
         context.font =
@@ -863,8 +883,8 @@ function SiteMotionBackground() {
 
         context.save();
         context.globalAlpha = alpha * reveal;
-        context.fillStyle = "rgba(245,245,240,0.08)";
-        context.strokeStyle = "rgba(245,245,240,0.34)";
+        context.fillStyle = tint(0.08);
+        context.strokeStyle = tint(0.34);
         context.lineWidth = 1;
         drawRoundedRect(context, x, y, panelWidth, panelHeight * reveal, 8);
         context.fill();
@@ -885,9 +905,9 @@ function SiteMotionBackground() {
       context.globalCompositeOperation = "screen";
 
       const ambient = context.createRadialGradient(width * 0.78, height * 0.42, 0, width * 0.78, height * 0.42, unit * 0.8);
-      ambient.addColorStop(0, `rgba(245,245,240,${0.035 + heroReveal * 0.025})`);
-      ambient.addColorStop(0.48, `rgba(245,245,240,${0.018 + automationReveal * 0.018})`);
-      ambient.addColorStop(1, "rgba(245,245,240,0)");
+      ambient.addColorStop(0, tint(0.035 + heroReveal * 0.025));
+      ambient.addColorStop(0.48, tint(0.018 + automationReveal * 0.018));
+      ambient.addColorStop(1, tint(0));
       context.fillStyle = ambient;
       context.fillRect(0, 0, width, height);
 
@@ -919,7 +939,7 @@ function SiteMotionBackground() {
 
       context.save();
       context.globalAlpha = 0.14 * smoothstep(0.2, 0.48, timeline);
-      context.strokeStyle = "rgba(245,245,240,0.52)";
+      context.strokeStyle = tint(0.52);
       context.lineWidth = 1;
       drawBezierSegment(
         context,
@@ -936,7 +956,7 @@ function SiteMotionBackground() {
 
       context.save();
       context.globalAlpha = 0.1 * smoothstep(0.52, 0.82, timeline);
-      context.strokeStyle = "rgba(245,245,240,0.58)";
+      context.strokeStyle = tint(0.58);
       context.lineWidth = 1;
       drawBezierSegment(
         context,
@@ -967,7 +987,7 @@ function SiteMotionBackground() {
 
         context.save();
         context.globalAlpha = 0.09 * amount;
-        context.strokeStyle = "rgba(245,245,240,0.78)";
+        context.strokeStyle = tint(0.78);
         context.lineWidth = 1;
         context.beginPath();
         context.arc(x, y, 4 + amount * 8, 0, Math.PI * 2);
@@ -983,16 +1003,16 @@ function SiteMotionBackground() {
         smoothPointerY,
         mix(260, 560, heroReveal),
       );
-      cursorBloom.addColorStop(0, "rgba(245,245,240,0.28)");
-      cursorBloom.addColorStop(0.26, "rgba(245,245,240,0.08)");
-      cursorBloom.addColorStop(0.62, "rgba(245,245,240,0.028)");
-      cursorBloom.addColorStop(1, "rgba(245,245,240,0)");
+      cursorBloom.addColorStop(0, tint(0.28));
+      cursorBloom.addColorStop(0.26, tint(0.08));
+      cursorBloom.addColorStop(0.62, tint(0.028));
+      cursorBloom.addColorStop(1, tint(0));
       context.fillStyle = cursorBloom;
       context.fillRect(0, 0, width, height);
 
       context.save();
       context.translate(smoothPointerX, smoothPointerY);
-      context.strokeStyle = `rgba(245,245,240,${0.08 + cursorPulse * 0.08})`;
+      context.strokeStyle = tint(0.08 + cursorPulse * 0.08);
       context.lineWidth = 1;
       context.beginPath();
       context.arc(0, 0, 34 + cursorPulse * 14, 0, Math.PI * 2);
@@ -1056,11 +1076,15 @@ function SiteMotionBackground() {
     resize();
     window.addEventListener("resize", resize);
     window.addEventListener("mousemove", onPointerMove);
+    window.addEventListener("storage", updateTweakRgb);
+    window.addEventListener("nmc:tweak-color-change", updateTweakRgb);
     frame = window.requestAnimationFrame(render);
 
     return () => {
       window.removeEventListener("resize", resize);
       window.removeEventListener("mousemove", onPointerMove);
+      window.removeEventListener("storage", updateTweakRgb);
+      window.removeEventListener("nmc:tweak-color-change", updateTweakRgb);
       window.cancelAnimationFrame(frame);
     };
   }, [canPlayMotion]);
@@ -1725,6 +1749,7 @@ export default function HomePage() {
       <GiantBackdrop />
       <SiteHeader />
       <PageProgress />
+      <TweakButton />
 
       <main>
         <HeroSection />

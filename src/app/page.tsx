@@ -3,6 +3,7 @@
 import {
   type CSSProperties,
   type Dispatch,
+  Fragment,
   type MouseEvent as ReactMouseEvent,
   type SetStateAction,
   useCallback,
@@ -18,242 +19,7 @@ import { CopyEmail } from "@/components/copy-email";
 import { SiteHeader } from "@/components/site-header";
 import { TweakButton } from "@/components/tweak-button";
 import { CONTACT_EMAIL } from "@/lib/contact";
-
-const capabilities = [
-  {
-    index: "01",
-    title: "Web development",
-    description:
-      "SaaS platforms, internal tools, client portals, marketplaces. Built to carry real load and pass real audits.",
-    meta: "Product design · frontend · backend · infra",
-    focus: [
-      "From scratch or rebuild",
-      "High-load & data-heavy UIs",
-      "Payments, auth, permissions",
-      "Integrations with internal systems",
-    ],
-  },
-  {
-    index: "02",
-    title: "Mobile development",
-    description:
-      "iOS and Android apps that hold up in the field — offline, sync, push, payments, release pipelines.",
-    meta: "React Native · Swift · Kotlin · CI/CD",
-    focus: [
-      "Consumer apps",
-      "Field / logistics / operations apps",
-      "Store submission & release flow",
-      "Device-specific performance work",
-    ],
-  },
-  {
-    index: "03",
-    title: "AI solutions & automation",
-    description:
-      "We map your real business processes, find where AI actually returns value, then design and build the automation layer around it.",
-    meta: "Process mapping · agents · integrations · guardrails",
-    focus: [
-      "Business process analysis",
-      "Agentic workflows & RAG systems",
-      "Tool-calling integrations (CRM, ERP, internal APIs)",
-      "Human-in-the-loop review states",
-    ],
-  },
-  {
-    index: "04",
-    title: "IT consulting & optimization",
-    description:
-      "Architecture review, technical due diligence, SOC 2-focused technical audits, refactor planning, and performance and cost optimization of existing systems.",
-    meta: "Audits · architecture · security · cost & performance",
-    focus: [
-      "Architecture & code audits",
-      "SOC 2 technical audits & refactor scope",
-      "Cloud cost optimization",
-      "Legacy modernization & technical debt reduction",
-    ],
-  },
-];
-
-const processSteps = [
-  {
-    index: "01",
-    title: "Discovery & business framing",
-    summary:
-      "We map business goals, constraints, and the real cost of the problem before touching any tooling.",
-    detail:
-      "Outputs: problem frame, success metrics, and a short list of what's actually worth building.",
-    cadence: "goals · constraints · risks",
-  },
-  {
-    index: "02",
-    title: "Planning & architecture",
-    summary:
-      "Scope split into working increments, technical architecture, data model, integrations, and release plan.",
-    detail:
-      "You see the full shape of the build before we start — no black boxes, no surprise rewrites.",
-    cadence: "scope · architecture · milestones",
-  },
-  {
-    index: "03",
-    title: "Design & UX",
-    summary:
-      "Interfaces modeled on the real user path, not on a moodboard. Designed together with the engineers who'll ship it.",
-    detail:
-      "We work in Figma with a design system so the UI can survive feature growth without falling apart.",
-    cadence: "flows · system · prototypes",
-  },
-  {
-    index: "04",
-    title: "Engineering",
-    summary:
-      "Working software in short increments, behind a real CI pipeline with tests, reviews, and observability from day one.",
-    detail: "You can check progress in staging any time — there's no 'reveal at the end' phase.",
-    cadence: "increments · reviews · staging",
-  },
-  {
-    index: "05",
-    title: "Security, hardening & release",
-    summary:
-      "Threat modeling, dependency and secret audits, load tests, and technical hardening of systems that need cleanup before external compliance work.",
-    detail:
-      "We ship with a production runbook — on-call steps, rollback plan, and a documented recovery path.",
-    cadence: "audit · load · runbook",
-  },
-  {
-    index: "06",
-    title: "Support & evolution",
-    summary:
-      "After launch we stay on the system: monitoring, incident response, iteration on real usage data.",
-    detail:
-      "You choose the engagement — a fixed support window, a retainer, or a clean handoff to your in-house team.",
-    cadence: "monitor · iterate · handoff",
-  },
-];
-
-const automationPhases = [
-  {
-    step: "01",
-    title: "Process audit",
-    copy:
-      "We sit with your operators and map the actual workflow — where time leaks, where errors cost the most, where people are copying data between systems.",
-  },
-  {
-    step: "02",
-    title: "Value targeting",
-    copy:
-      "Not every process is worth automating. We rank candidates by hours saved, error rate, and downstream impact — then cut the list to what's worth shipping first.",
-  },
-  {
-    step: "03",
-    title: "Architecture",
-    copy:
-      "Agents, tools, retries, guardrails, human-in-the-loop review, observability. Designed so the system is auditable, not a black box.",
-  },
-  {
-    step: "04",
-    title: "Build & integrate",
-    copy:
-      "Wired into your existing stack — CRM, ERP, data warehouse, internal APIs — with access control, logging, and a rollback path.",
-  },
-];
-
-const whyItems = [
-  {
-    index: "01",
-    title: "8 years of product work",
-    copy:
-      "Long enough to have seen what breaks in production and early enough to still care about the details.",
-  },
-  {
-    index: "02",
-    title: "Senior-only team",
-    copy: "No junior handoffs. The people scoping the work are the people writing the code.",
-  },
-  {
-    index: "03",
-    title: "One accountable lead",
-    copy: "You talk to the person who owns delivery, not to a rotating account manager.",
-  },
-  {
-    index: "04",
-    title: "Security and stability first",
-    copy:
-      "Threat modeling, dependency hygiene, and technical audit work for compliance-sensitive systems — done during the build, not after a breach.",
-  },
-  {
-    index: "05",
-    title: "Cost and performance discipline",
-    copy: "We profile, we measure, we cut waste. Optimization is part of the build, not a separate sales line.",
-  },
-  {
-    index: "06",
-    title: "Worldwide, async-friendly",
-    copy: "We work across time zones. You get written updates, clear handoffs, and real progress between calls.",
-  },
-];
-
-const faqItems = [
-  {
-    question: "Do you work with existing products or only from scratch?",
-    answer:
-      "Both. About half of our engagements are rebuilds or optimization of systems already in production.",
-  },
-  {
-    question: "What does a typical engagement look like?",
-    answer:
-      "A fixed-scope discovery phase (1–3 weeks), then iterative delivery. You get working software in staging from week one of engineering.",
-  },
-  {
-    question: "How do you price work?",
-    answer:
-      "Fixed-scope phases after discovery. Retainers for long-running support. We don't bill hourly for output — we bill for outcomes.",
-  },
-  {
-    question: "Can you help us become SOC 2 compliant?",
-    answer:
-      "We only handle the technical side: codebase audits, infrastructure review, and refactor work to remove obvious blockers before a formal compliance engagement. We do not run the compliance program or prepare the full audit package.",
-  },
-  {
-    question: "Which AI stack do you actually use?",
-    answer:
-      "Model-agnostic. We pick per task — frontier models for reasoning, open-weights for controlled on-prem work, vector stores for retrieval. No vendor loyalty, only fit.",
-  },
-  {
-    question: "Do you sign NDAs and work under our contracts?",
-    answer:
-      "Yes. NDA before discovery, then your MSA or ours, whichever is faster for legal.",
-  },
-  {
-    question: "What happens after launch?",
-    answer:
-      "Three options: fixed support window, monthly retainer, or clean handoff to your team with full documentation.",
-  },
-  {
-    question: "Where is the team based?",
-    answer:
-      "We operate worldwide, async-first. Location is a legal formality; delivery is not tied to a time zone.",
-  },
-];
-
-const socReadinessItems = [
-  "Codebase and infrastructure technical audit",
-  "Refactor plan for security and compliance blockers",
-  "Access control, SSO, and least-privilege roles",
-  "Centralized audit logging and monitoring",
-  "Backup, disaster recovery, and incident response runbooks",
-  "Developer workflow fixes aligned with change-management controls",
-];
-
-const marqueeItems = [
-  "Web development",
-  "Mobile development",
-  "AI & automation",
-  "Technical audits",
-  "IT consulting",
-  "Worldwide · async",
-  "Senior-only crew",
-  "Since 2018",
-];
+import { LocaleProvider, type RichTextPart, type SiteCopy, useLocale } from "@/lib/i18n";
 
 const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
 const stackBestStorageKey = "nmc:perfect-build-best";
@@ -306,6 +72,29 @@ function mapRange(value: number, fromStart: number, fromEnd: number, toStart: nu
 type MotionStyle = CSSProperties & {
   [key: `--${string}`]: string | number;
 };
+
+function renderInlineParts(parts: RichTextPart[], keyPrefix: string) {
+  return parts.map((part, index) => {
+    if (!part.serif) {
+      return <span key={`${keyPrefix}-${index}`}>{part.text}</span>;
+    }
+
+    return (
+      <span
+        className={["serif", part.gapAfter ? "display-gap-after" : ""].filter(Boolean).join(" ")}
+        key={`${keyPrefix}-${index}`}
+      >
+        {part.text}
+      </span>
+    );
+  });
+}
+
+function renderLeadParts(parts: RichTextPart[], keyPrefix: string) {
+  return parts.map((part, index) =>
+    part.serif ? <em key={`${keyPrefix}-${index}`}>{part.text}</em> : part.text,
+  );
+}
 
 function setMotionProgress(update: Dispatch<SetStateAction<number>>, value: number) {
   update((current) => (Math.abs(current - value) < 0.001 ? current : value));
@@ -1141,6 +930,7 @@ function PageProgress() {
 }
 
 function GiantBackdrop() {
+  const { copy } = useLocale();
   const progress = usePageProgress();
   const x = mapRange(progress, 0, 1, 0, -40);
   const opacity = mapRange(progress, 0, 0.4, 0.04, 0.02);
@@ -1152,15 +942,18 @@ function GiantBackdrop() {
       style={{ opacity, transform: `translate3d(${x}vw, 0, 0)` }}
     >
       <span>NMC</span>
-      <span className="serif">studio</span>
+      <span className="serif">{copy.footer.backdropSerif}</span>
       <span>NMC</span>
     </div>
   );
 }
 
 function HeroSection() {
+  const { copy, locale } = useLocale();
   const [ref, scrollProgress] = useElementScrollProgress<HTMLElement>();
   const [mounted, setMounted] = useState(false);
+  const keepNaturalSpacing = locale === "he" || locale === "zh" || locale === "ko" || locale === "ja";
+  const headingLabel = copy.hero.heading.map((part) => part.text).join(" ");
 
   useEffect(() => {
     const timeout = window.setTimeout(() => setMounted(true), 50);
@@ -1169,7 +962,9 @@ function HeroSection() {
   }, []);
 
   const headingStyle: CSSProperties = {
-    letterSpacing: `${mapRange(scrollProgress, 0, 0.4, -0.06, -0.02)}em`,
+    letterSpacing: keepNaturalSpacing
+      ? "0"
+      : `${mapRange(scrollProgress, 0, 0.4, -0.06, -0.02)}em`,
     opacity: mapRange(scrollProgress, 0.25, 0.5, 1, 0),
     transform: `translate3d(0, ${mapRange(scrollProgress, 0, 0.4, 0, -120)}px, 0)`,
   };
@@ -1188,7 +983,7 @@ function HeroSection() {
   };
 
   return (
-    <section className="hero" id="top" data-screen-label="01 Hero" ref={ref}>
+    <section className="hero" id="top" data-screen-label={copy.hero.screenLabel} ref={ref}>
       <div className="hero-bg-mark" aria-hidden="true" style={bgStyle}>
         NMC
       </div>
@@ -1196,53 +991,51 @@ function HeroSection() {
         <div className="hero-status">
           <span className="hero-status-pill">
             <span className="hero-status-dot" />
-            <span className="mono">Software studio · web · mobile · AI · automation</span>
+            <span className="mono">{copy.hero.status}</span>
           </span>
           <div className="hero-status-right">
             <UtcTime />
-            <span className="mono">{"// worldwide, async"}</span>
+            <span className="mono">{copy.hero.async}</span>
           </div>
         </div>
 
-        <h1 className="hero-h" data-mounted={mounted} style={headingStyle}>
-          <span className="word">
-            <span>Ship</span>
-          </span>{" "}
-          <span className="word">
-            <span>the</span>
-          </span>{" "}
-          <span className="word">
-            <span className="serif display-gap-after">software</span>
-          </span>{" "}
-          <span className="word">
-            <span>your</span>
-          </span>{" "}
-          <span className="word">
-            <span>business</span>
-          </span>{" "}
-          <span className="word">
-            <span className="serif">needs.</span>
-          </span>
+        <h1
+          aria-label={headingLabel}
+          className="hero-h"
+          data-mounted={mounted}
+          style={headingStyle}
+        >
+          {copy.hero.heading.map((part, index) => (
+            <Fragment key={`${part.text}-${index}`}>
+              <span className="word">
+                <span
+                  className={["", part.serif ? "serif" : "", part.gapAfter ? "display-gap-after" : ""]
+                    .filter(Boolean)
+                    .join(" ")}
+                >
+                  {part.text}
+                </span>
+              </span>
+              {index < copy.hero.heading.length - 1 ? " " : null}
+            </Fragment>
+          ))}
         </h1>
 
         <div className="hero-under reveal" style={underStyle}>
-          <p className="hero-lead">
-            We design, build, and harden <em>web platforms</em>, <em>mobile apps</em>, and{" "}
-            <em>AI automations</em> — whether you start from zero or fix what&apos;s already in
-            production.
-          </p>
+          <p className="hero-lead">{renderLeadParts(copy.hero.lead, "hero-lead")}</p>
           <div className="hero-meta">
-            <span className="mono">[ 8 years · product engineering ]</span>
+            <span className="mono">{copy.hero.years}</span>
             <span>
-              <b>Senior team</b> · one point of accountability
+              <b>{copy.hero.seniorLead}</b>
+              {copy.hero.seniorTail}
             </span>
-            <span className="mono">One crew across four lanes</span>
+            <span className="mono">{copy.hero.crew}</span>
           </div>
-          <div className="hero-scroll-hint mono">Scroll to read</div>
+          <div className="hero-scroll-hint mono">{copy.hero.scroll}</div>
         </div>
 
         <div className="hero-marker-row">
-          {marqueeItems.slice(0, 5).map((marker) => (
+          {copy.marquee.slice(0, 5).map((marker) => (
             <span className="marker-pill" key={marker}>
               {marker}
             </span>
@@ -1253,7 +1046,7 @@ function HeroSection() {
   );
 }
 
-function MarqueeBand({ items }: { items: string[] }) {
+function MarqueeBand({ dragLabel, items }: { dragLabel: string; items: string[] }) {
   const [ref, scrollProgress] = useElementScrollProgress<HTMLDivElement>();
   const trackStyle = {
     "--scroll-shift": `${mapRange(scrollProgress, 0, 1, 0, -25)}%`,
@@ -1261,7 +1054,7 @@ function MarqueeBand({ items }: { items: string[] }) {
   const repeatedItems = [...items, ...items];
 
   return (
-    <div className="marquee" data-cursor="drag" data-cursor-label="Drag" ref={ref}>
+    <div className="marquee" data-cursor="drag" data-cursor-label={dragLabel} ref={ref}>
       <div className="marquee-track" style={trackStyle}>
         {repeatedItems.map((item, index) => (
           <span className="marquee-item" key={`${item}-${index}`}>
@@ -1274,7 +1067,7 @@ function MarqueeBand({ items }: { items: string[] }) {
   );
 }
 
-type Capability = (typeof capabilities)[number];
+type Capability = SiteCopy["capabilities"][number];
 
 function ServiceRow({ capability }: { capability: Capability }) {
   const [ref, enterProgress] = useEnterProgress<HTMLAnchorElement>();
@@ -1361,23 +1154,20 @@ function ServiceRow({ capability }: { capability: Capability }) {
 }
 
 function ServicesSection() {
+  const { copy } = useLocale();
+
   return (
-    <section className="sec" id="services" data-screen-label="02 Services">
+    <section className="sec" id="services" data-screen-label={copy.services.screenLabel}>
       <div className="shell">
         <div className="sec-label reveal">
-          <span className="sec-label-num">02 / Services</span>
+          <span className="sec-label-num">{copy.services.section}</span>
           <span className="sec-label-dot" />
-          <span className="mono">What we do</span>
+          <span className="mono">{copy.services.eyebrow}</span>
         </div>
-        <h2 className="sec-title reveal">
-          Four <span className="serif">directions</span>, one team behind them.
-        </h2>
-        <p className="sec-kicker reveal">
-          Take a product from zero or rebuild the part that&apos;s slowing you down. You get one
-          senior crew across all four.
-        </p>
+        <h2 className="sec-title reveal">{renderInlineParts(copy.services.title, "services-title")}</h2>
+        <p className="sec-kicker reveal">{copy.services.kicker}</p>
         <div className="svc-list">
-          {capabilities.map((capability) => (
+          {copy.capabilities.map((capability) => (
             <ServiceRow capability={capability} key={capability.index} />
           ))}
         </div>
@@ -1387,6 +1177,9 @@ function ServicesSection() {
 }
 
 function ProcessSection() {
+  const { copy } = useLocale();
+  const processSteps = copy.processSteps;
+  const dragLabel = copy.workflow.progressHint.split(" · ")[0];
   const wrapRef = useRef<HTMLElement | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
   const progressFillRef = useRef<HTMLDivElement | null>(null);
@@ -1460,26 +1253,25 @@ function ProcessSection() {
         window.cancelAnimationFrame(frame);
       }
     };
-  }, [maxX]);
+  }, [maxX, processSteps.length]);
 
   return (
     <section
       className="proc-wrap"
       id="workflow"
-      data-screen-label="03 Workflow"
+      data-screen-label={copy.workflow.screenLabel}
       ref={wrapRef}
       style={{ height: `calc(100vh + ${maxX}px)` }}
     >
       <div className="proc-pin">
         <div className="shell proc-head">
           <div className="sec-label">
-            <span className="sec-label-num">03 / Workflow</span>
+            <span className="sec-label-num">{copy.workflow.section}</span>
             <span className="sec-label-dot" />
-            <span className="mono">How we work</span>
+            <span className="mono">{copy.workflow.eyebrow}</span>
           </div>
           <h2 className="sec-title proc-title">
-            A <span className="serif display-gap-after">process</span> built over 8 years of
-            shipping products.
+            {renderInlineParts(copy.workflow.title, "workflow-title")}
           </h2>
           <div className="proc-progress">
             <span className="mono proc-progress-num" ref={progressNumRef}>
@@ -1488,20 +1280,22 @@ function ProcessSection() {
             <div className="proc-progress-track">
               <div className="proc-progress-fill" ref={progressFillRef} />
             </div>
-            <span className="mono">Drag · scroll · keyboard</span>
+            <span className="mono">{copy.workflow.progressHint}</span>
           </div>
         </div>
         <div className="proc-track-wrap">
-          <div className="proc-track-h" data-cursor="drag" data-cursor-label="Drag" ref={trackRef}>
+          <div className="proc-track-h" data-cursor="drag" data-cursor-label={dragLabel} ref={trackRef}>
             {processSteps.map((step) => (
               <article className="proc-card" key={step.index}>
-                <span className="mono">{step.index} · Phase</span>
+                <span className="mono">
+                  {step.index} · {copy.workflow.phaseLabel}
+                </span>
                 <span className="proc-card-num">{step.index}</span>
                 <h3 className="proc-card-title">{step.title}</h3>
                 <p className="proc-card-desc">{step.summary}</p>
                 <p className="proc-card-desc proc-card-detail">{step.detail}</p>
                 <div className="proc-card-tags">
-                  {step.cadence.split(" · ").map((tag) => (
+                  {step.tags.map((tag) => (
                     <span className="proc-card-tag" key={tag}>
                       {tag}
                     </span>
@@ -1517,8 +1311,9 @@ function ProcessSection() {
 }
 
 function AiSection() {
+  const { copy } = useLocale();
   const [ref, scrollProgress] = useElementScrollProgress<HTMLElement>();
-  const lanes = ["audit", "value", "architecture", "build"];
+  const lanes = copy.ai.lanes;
   const laneFill = (index: number) => {
     const step = 1 / lanes.length;
 
@@ -1526,27 +1321,21 @@ function AiSection() {
   };
 
   return (
-    <section className="ai" id="ai" data-screen-label="04 AI & Automation" ref={ref}>
+    <section className="ai" id="ai" data-screen-label={copy.ai.screenLabel} ref={ref}>
       <div className="shell">
         <div className="sec-label reveal">
-          <span className="sec-label-num">04 / AI &amp; Automation</span>
+          <span className="sec-label-num">{copy.ai.section}</span>
           <span className="sec-label-dot" />
-          <span className="mono">Deep dive</span>
+          <span className="mono">{copy.ai.eyebrow}</span>
         </div>
 
         <div className="ai-head">
-          <h2 className="sec-title reveal">
-            AI <span className="serif display-gap-after">automation</span> that actually returns
-            money.
-          </h2>
-          <p className="sec-kicker reveal">
-            Most &quot;AI projects&quot; fail because they automate the wrong thing. We start by
-            finding the processes where automation has real ROI, then build the system around them.
-          </p>
+          <h2 className="sec-title reveal">{renderInlineParts(copy.ai.title, "ai-title")}</h2>
+          <p className="sec-kicker reveal">{copy.ai.kicker}</p>
         </div>
 
         <div className="ai-steps reveal">
-          {automationPhases.map((phase) => (
+          {copy.automationPhases.map((phase) => (
             <div className="ai-step" key={phase.step}>
               <span className="ai-step-num">{phase.step}</span>
               <h3 className="ai-step-title">{phase.title}</h3>
@@ -1557,8 +1346,8 @@ function AiSection() {
 
         <div className="ai-viz reveal">
           <div className="ai-viz-label">
-            <span className="mono">Signal lanes · scroll-driven</span>
-            <span className="mono">audit → target → architecture → build</span>
+            <span className="mono">{copy.ai.vizTitle}</span>
+            <span className="mono">{copy.ai.vizFlow}</span>
           </div>
           <div className="ai-viz-lanes">
             {lanes.map((lane, index) => {
@@ -1585,16 +1374,12 @@ function AiSection() {
 
         <article className="soc-card reveal">
           <div className="soc-copy">
-            <span className="mono soc-label">SOC 2 technical audit</span>
-            <h3>We handle the technical audit and refactor layer, not the compliance program.</h3>
-            <p>
-              If a system needs SOC 2-related cleanup, we audit the code and infrastructure,
-              identify technical blockers, and refactor the risky parts. We do not sell readiness
-              packages, policy programs, or audit-management work.
-            </p>
+            <span className="mono soc-label">{copy.ai.socLabel}</span>
+            <h3>{copy.ai.socTitle}</h3>
+            <p>{copy.ai.socBody}</p>
           </div>
           <ul className="soc-list">
-            {socReadinessItems.map((item) => (
+            {copy.socReadinessItems.map((item) => (
               <li key={item}>{item}</li>
             ))}
           </ul>
@@ -1605,6 +1390,8 @@ function AiSection() {
 }
 
 function StackGameModal({ onClose }: { onClose: () => void }) {
+  const { copy } = useLocale();
+  const game = copy.game;
   const nextIdRef = useRef(1);
   const speedRef = useRef(stackBaseSpeed);
   const cutTimeoutsRef = useRef<number[]>([]);
@@ -1830,17 +1617,17 @@ function StackGameModal({ onClose }: { onClose: () => void }) {
       "--stack-depth": `${(block.layer % 6) * 2}px`,
     }) as MotionStyle;
   const statusCopy =
-    phase === "over" ? "missed build" : phase === "playing" ? "tap to place" : "tap to start";
+    phase === "over" ? game.status.over : phase === "playing" ? game.status.playing : game.status.ready;
 
   return (
     <div className="stack-overlay" role="dialog" aria-modal="true" aria-labelledby="stack-title">
       <div className="stack-modal">
         <div className="stack-modal-top">
           <div>
-            <span className="mono stack-eyebrow">Mini game</span>
-            <h3 id="stack-title">Perfect Build</h3>
+            <span className="mono stack-eyebrow">{game.eyebrow}</span>
+            <h3 id="stack-title">{game.title}</h3>
           </div>
-          <button className="stack-close" type="button" onClick={onClose} aria-label="Close game">
+          <button className="stack-close" type="button" onClick={onClose} aria-label={game.closeAria}>
             <span aria-hidden="true">&times;</span>
           </button>
         </div>
@@ -1848,15 +1635,15 @@ function StackGameModal({ onClose }: { onClose: () => void }) {
         <div className="stack-scorebar" aria-live="polite">
           <span>
             <strong>{score}</strong>
-            <em>score</em>
+            <em>{game.score}</em>
           </span>
           <span>
             <strong>{best}</strong>
-            <em>best</em>
+            <em>{game.best}</em>
           </span>
           <span data-hot={combo >= 3}>
             <strong>{combo}</strong>
-            <em>combo</em>
+            <em>{game.combo}</em>
           </span>
         </div>
 
@@ -1866,7 +1653,7 @@ function StackGameModal({ onClose }: { onClose: () => void }) {
           onClick={placeBlock}
           data-phase={phase}
           data-combo={combo >= 3 ? "hot" : "idle"}
-          aria-label="Tap to place the moving block"
+          aria-label={game.stageAria}
           autoFocus
         >
           <span className="stack-grid" aria-hidden="true" />
@@ -1893,14 +1680,14 @@ function StackGameModal({ onClose }: { onClose: () => void }) {
             ))}
           </span>
           <span className="mono stack-status">{statusCopy}</span>
-          {phase === "over" ? <span className="stack-over">tap to rebuild</span> : null}
+          {phase === "over" ? <span className="stack-over">{game.rebuild}</span> : null}
         </button>
 
         <div className="stack-actions">
           <button className="stack-reset" type="button" onClick={startGame}>
-            Restart
+            {game.restart}
           </button>
-          <span className="mono">click · tap · space</span>
+          <span className="mono">{game.controls}</span>
         </div>
       </div>
     </div>
@@ -1908,6 +1695,8 @@ function StackGameModal({ onClose }: { onClose: () => void }) {
 }
 
 function PlaySection({ onOpenGame }: { onOpenGame: () => void }) {
+  const { copy } = useLocale();
+  const game = copy.game;
   const handlePlayMove = useCallback(
     (event: ReactMouseEvent<HTMLButtonElement>) => {
       const rect = event.currentTarget.getBoundingClientRect();
@@ -1924,7 +1713,7 @@ function PlaySection({ onOpenGame }: { onOpenGame: () => void }) {
   );
 
   return (
-    <section className="play sec" id="play" data-screen-label="05 Play">
+    <section className="play sec" id="play" data-screen-label={game.screenLabel}>
       <div className="shell">
         <button
           className="play-card reveal"
@@ -1932,7 +1721,7 @@ function PlaySection({ onOpenGame }: { onOpenGame: () => void }) {
           onClick={onOpenGame}
           onMouseMove={handlePlayMove}
           data-cursor="mag"
-          data-cursor-label="Play"
+          data-cursor-label={game.cursorPlay}
         >
           <span className="play-card-grid" aria-hidden="true" />
           <span className="play-card-glow" aria-hidden="true" />
@@ -1940,14 +1729,14 @@ function PlaySection({ onOpenGame }: { onOpenGame: () => void }) {
           <span className="play-card-meta">
             <span className="play-card-meta-left">
               <span className="play-card-pulse" aria-hidden="true" />
-              <span className="mono">Mini game · Perfect Build</span>
+              <span className="mono">{game.cardMeta}</span>
             </span>
-            <span className="mono play-card-num">05 / Play</span>
+            <span className="mono play-card-num">{game.cardNum}</span>
           </span>
 
           <span className="play-card-body">
             <span className="play-card-headline">
-              Play the <span className="serif display-gap-after">game</span> if you want.
+              {renderInlineParts(game.cardHeadline, "game-card-title")}
             </span>
             <span className="play-card-tower" aria-hidden="true">
               <span />
@@ -1959,11 +1748,9 @@ function PlaySection({ onOpenGame }: { onOpenGame: () => void }) {
           </span>
 
           <span className="play-card-foot">
-            <span className="play-card-copy">
-              Build clean. Hit perfect. Miss and the tower gets thinner.
-            </span>
+            <span className="play-card-copy">{game.cardCopy}</span>
             <span className="play-card-cta">
-              <span>Open Perfect Build</span>
+              <span>{game.cardCta}</span>
               <span className="play-card-cta-arrow" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
                   <path d="M7 17 17 7M9 7h8v8" />
@@ -1978,25 +1765,21 @@ function PlaySection({ onOpenGame }: { onOpenGame: () => void }) {
 }
 
 function WhySection() {
+  const { copy } = useLocale();
   const [ref, enterProgress] = useEnterProgress<HTMLElement>();
 
   return (
-    <section className="sec" id="why" data-screen-label="06 Why NMC" ref={ref}>
+    <section className="sec" id="why" data-screen-label={copy.why.screenLabel} ref={ref}>
       <div className="shell">
         <div className="sec-label reveal">
-          <span className="sec-label-num">06 / Why NMC</span>
+          <span className="sec-label-num">{copy.why.section}</span>
           <span className="sec-label-dot" />
-          <span className="mono">The boring reasons</span>
+          <span className="mono">{copy.why.eyebrow}</span>
         </div>
-        <h2 className="sec-title reveal">
-          The boring reasons that <span className="serif display-gap-after">actually</span> matter.
-        </h2>
-        <p className="sec-kicker reveal">
-          No awards wall, no ping-pong table. Just the things that decide whether a project ships
-          well.
-        </p>
+        <h2 className="sec-title reveal">{renderInlineParts(copy.why.title, "why-title")}</h2>
+        <p className="sec-kicker reveal">{copy.why.kicker}</p>
         <div className="why-grid">
-          {whyItems.map((item, index) => {
+          {copy.whyItems.map((item, index) => {
             const staggerStart = index * 0.06;
             const itemProgress = clamp((enterProgress - staggerStart) / 0.35);
 
@@ -2022,21 +1805,19 @@ function WhySection() {
 }
 
 function ContactSection() {
+  const { copy } = useLocale();
   const [headingRef, headingProgress] = useEnterProgress<HTMLHeadingElement>();
-  const contactLines = [
-    [{ text: "Tell" }, { text: "us" }, { text: "what" }],
-    [{ text: "you're", serif: true }, { text: "trying" }, { text: "to" }, { text: "ship." }],
-  ];
+  const contactLines = copy.contact.heading;
 
   return (
-    <section className="contact sec" id="contact" data-screen-label="08 Contact">
+    <section className="contact sec" id="contact" data-screen-label={copy.contact.screenLabel}>
       <div className="shell">
         <div className="sec-label">
-          <span className="sec-label-num">08 / Contact</span>
+          <span className="sec-label-num">{copy.contact.section}</span>
           <span className="sec-label-dot" />
-          <span className="mono">Start</span>
+          <span className="mono">{copy.contact.eyebrow}</span>
         </div>
-        <h2 className="contact-h" ref={headingRef} aria-label="Tell us what you're trying to ship.">
+        <h2 className="contact-h" ref={headingRef} aria-label={copy.contact.headingAria}>
           {contactLines.map((line, lineIndex) => (
             <span className="contact-line" aria-hidden="true" key={`contact-line-${lineIndex}`}>
               {line.map((word, wordIndex) => {
@@ -2062,16 +1843,13 @@ function ContactSection() {
         </h2>
         <div className="contact-grid reveal">
           <div className="contact-left">
-            <p className="sec-kicker contact-kicker">
-              A short note is enough — current problem, rough timeline, what you&apos;ve already
-              tried. We reply within one working day.
-            </p>
+            <p className="sec-kicker contact-kicker">{copy.contact.kicker}</p>
             <div className="contact-direct">
               <a
                 className="contact-mail-btn"
                 href={`mailto:${CONTACT_EMAIL}`}
                 data-cursor="mag"
-                data-cursor-label="Write"
+                data-cursor-label={copy.header.cursorWrite}
               >
                 <span>{CONTACT_EMAIL}</span>
                 <span className="contact-mail-btn-arrow" aria-hidden="true">
@@ -2082,7 +1860,7 @@ function ContactSection() {
               </a>
               <CopyEmail />
             </div>
-            <p className="mono contact-note">Working worldwide · usually reply within one working day</p>
+            <p className="mono contact-note">{copy.contact.note}</p>
           </div>
           <div>
             <ContactForm />
@@ -2094,19 +1872,19 @@ function ContactSection() {
 }
 
 function FaqSection() {
+  const { copy } = useLocale();
+
   return (
-    <section className="faq sec" id="faq" data-screen-label="07 FAQ">
+    <section className="faq sec" id="faq" data-screen-label={copy.faq.screenLabel}>
       <div className="shell">
         <div className="sec-label reveal">
-          <span className="sec-label-num">07 / FAQ</span>
+          <span className="sec-label-num">{copy.faq.section}</span>
           <span className="sec-label-dot" />
-          <span className="mono">Q&amp;A</span>
+          <span className="mono">{copy.faq.eyebrow}</span>
         </div>
-        <h2 className="sec-title reveal">
-          Answers <span className="serif display-gap-after">before</span> you ask.
-        </h2>
+        <h2 className="sec-title reveal">{renderInlineParts(copy.faq.title, "faq-title")}</h2>
         <div className="faq-list reveal">
-          {faqItems.map((item, index) => (
+          {copy.faqItems.map((item, index) => (
             <details className="faq-item" key={item.question} open={index === 0}>
               <summary className="faq-q" data-cursor="link">
                 <span>{item.question}</span>
@@ -2126,25 +1904,26 @@ function FaqSection() {
 }
 
 function SiteFooter() {
+  const { copy } = useLocale();
+
   return (
     <footer className="ftr">
       <div className="shell ftr-row">
-        <span>© 2026 NMC · Software, mobile and AI engineering studio</span>
-        <span>Working worldwide</span>
+        <span>{copy.footer.studio}</span>
+        <span>{copy.footer.worldwide}</span>
         <a href={`mailto:${CONTACT_EMAIL}`} data-cursor="link">
           {CONTACT_EMAIL}
         </a>
-        <span className="ftr-legal">
-          Aleksandr Nemkov, IE · Registered address: N 31g, floor 0, office space N3, Meskheti str.,
-          Borjomi 1200, Georgia
-        </span>
+        <span className="ftr-legal">{copy.footer.legal}</span>
       </div>
     </footer>
   );
 }
 
-export default function HomePage() {
+function HomeContent() {
+  const { copy } = useLocale();
   const [isGameOpen, setIsGameOpen] = useState(false);
+  const dragLabel = copy.workflow.progressHint.split(" · ")[0];
 
   return (
     <>
@@ -2158,7 +1937,7 @@ export default function HomePage() {
 
       <main>
         <HeroSection />
-        <MarqueeBand items={marqueeItems} />
+        <MarqueeBand dragLabel={dragLabel} items={copy.marquee} />
         <ServicesSection />
         <ProcessSection />
         <AiSection />
@@ -2177,5 +1956,13 @@ export default function HomePage() {
       </div>
       <div className="grain" aria-hidden="true" />
     </>
+  );
+}
+
+export default function HomePage() {
+  return (
+    <LocaleProvider>
+      <HomeContent />
+    </LocaleProvider>
   );
 }

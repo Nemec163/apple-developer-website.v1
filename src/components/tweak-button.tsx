@@ -1,10 +1,91 @@
 "use client";
 
-import { type ChangeEvent, type FormEvent, useCallback, useEffect, useId, useRef, useState } from "react";
+import {
+  type ChangeEvent,
+  type CSSProperties,
+  type FormEvent,
+  type KeyboardEvent as ReactKeyboardEvent,
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { CaretDown, CaretRight } from "@phosphor-icons/react";
+
+import { LOCALES, type LocaleCode, useLocale } from "@/lib/i18n";
 
 const STORAGE_KEY = "nmc:tweak-color";
 const DEFAULT_COLOR = "#f5f5f0";
 const TWEAK_EVENT = "nmc:tweak-color-change";
+
+const VISIBLE_LANGUAGES = 5;
+const ARC_CENTER_DEG = 225;
+const ARC_SPAN_DEG = 80;
+const ARC_TOP_DEG = ARC_CENTER_DEG + ARC_SPAN_DEG / 2;
+const ARC_BOTTOM_DEG = ARC_CENTER_DEG - ARC_SPAN_DEG / 2;
+const ARC_STEP = (ARC_BOTTOM_DEG - ARC_TOP_DEG) / (VISIBLE_LANGUAGES - 1);
+const OPTION_RADIUS = 156;
+const TWEAK_CENTER = 123;
+const LANGUAGE_OPTION_RADIUS = 18;
+const VIEWPORT_EDGE_IN_TWEAK = TWEAK_CENTER + 55;
+const WHEEL_PIXELS_PER_ITEM = 130;
+const WHEEL_LINE_SIZE = 34;
+const MAX_LANGUAGE_SCROLL = Math.max(0, LOCALES.length - VISIBLE_LANGUAGES);
+
+function arcPosition(thetaDeg: number, radius: number) {
+  const rad = (thetaDeg * Math.PI) / 180;
+  return {
+    left: TWEAK_CENTER + radius * Math.cos(rad),
+    top: TWEAK_CENTER + radius * Math.sin(rad),
+  };
+}
+
+function arrowEdgePosition(position: ReturnType<typeof arcPosition>, edge: "right" | "bottom") {
+  if (edge === "right") {
+    return {
+      left: (position.left + LANGUAGE_OPTION_RADIUS + VIEWPORT_EDGE_IN_TWEAK) / 2,
+      top: position.top,
+    };
+  }
+
+  return {
+    left: position.left,
+    top: (position.top + LANGUAGE_OPTION_RADIUS + VIEWPORT_EDGE_IN_TWEAK) / 2,
+  };
+}
+
+function clampLanguageScroll(value: number) {
+  return Math.min(MAX_LANGUAGE_SCROLL, Math.max(0, value));
+}
+
+function positionStyle(position: ReturnType<typeof arcPosition>, opacity = 1) {
+  return {
+    "--lang-x": `${position.left}px`,
+    "--lang-y": `${position.top}px`,
+    "--lang-opacity": opacity.toFixed(3),
+  } as CSSProperties;
+}
+
+function languageOptionStyle(slot: number) {
+  const position = arcPosition(ARC_TOP_DEG + slot * ARC_STEP, OPTION_RADIUS);
+  const edgeFade = Math.min(1, Math.max(0, Math.min(slot + 0.8, VISIBLE_LANGUAGES - 0.2 - slot)));
+
+  return positionStyle(position, 0.2 + edgeFade * 0.8);
+}
+
+function normalizeWheelDelta(event: WheelEvent) {
+  let delta = Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX;
+
+  if (event.deltaMode === 1) {
+    delta *= WHEEL_LINE_SIZE;
+  } else if (event.deltaMode === 2) {
+    delta *= window.innerHeight;
+  }
+
+  return delta;
+}
 
 function normalizeHex(value: string | null) {
   if (!value) {
@@ -45,10 +126,17 @@ function applyTweakColor(hex: string) {
 }
 
 export function TweakButton() {
+  const { copy, locale, localeMeta, setLocale } = useLocale();
   const inputId = useId();
   const panelId = useId();
+  const tweakRoot = useRef<HTMLDivElement | null>(null);
   const waveCanvas = useRef<HTMLCanvasElement | null>(null);
+  const languagePopover = useRef<HTMLDivElement | null>(null);
+  const languageScrollFrame = useRef<number | null>(null);
+  const languageScrollRef = useRef(0);
   const [isOpen, setIsOpen] = useState(false);
+  const [isLanguageOpen, setIsLanguageOpen] = useState(false);
+  const [languageScroll, setLanguageScroll] = useState(0);
   const [motion, setMotion] = useState<"idle" | "open" | "close">("idle");
   const motionTimeout = useRef<number | null>(null);
   const [color, setColor] = useState(() => {
@@ -70,6 +158,7 @@ export function TweakButton() {
 
   const closeTweak = useCallback(() => {
     setIsOpen(false);
+    setIsLanguageOpen(false);
     playMotion("close");
   }, [playMotion]);
 
@@ -77,13 +166,160 @@ export function TweakButton() {
     setIsOpen((current) => {
       const nextOpen = !current;
       playMotion(nextOpen ? "open" : "close");
+      if (!nextOpen) {
+        setIsLanguageOpen(false);
+      }
       return nextOpen;
     });
   }, [playMotion]);
 
+  const scrollLanguages = useCallback((direction: -1 | 1) => {
+    const nextScroll = clampLanguageScroll(Math.round(languageScrollRef.current) + direction);
+    languageScrollRef.current = nextScroll;
+    setLanguageScroll(nextScroll);
+  }, []);
+
+  const selectLanguage = useCallback(
+    (nextLocale: LocaleCode) => {
+      setLocale(nextLocale);
+    },
+    [setLocale],
+  );
+
+  const handleLanguageKeyDown = useCallback(
+    (event: ReactKeyboardEvent<HTMLDivElement>) => {
+      if (event.key === "ArrowDown" || event.key === "ArrowRight") {
+        event.preventDefault();
+        scrollLanguages(1);
+        return;
+      }
+
+      if (event.key === "ArrowUp" || event.key === "ArrowLeft") {
+        event.preventDefault();
+        scrollLanguages(-1);
+      }
+    },
+    [scrollLanguages],
+  );
+
+  const visibleLanguages = useMemo(
+    () =>
+      LOCALES.map((item, index) => ({ item, slot: index - languageScroll })).filter(
+        ({ slot }) => slot >= -0.8 && slot <= VISIBLE_LANGUAGES - 0.2,
+      ),
+    [languageScroll],
+  );
+
+  const arrowUpPosition = useMemo(
+    () => arrowEdgePosition(arcPosition(ARC_TOP_DEG, OPTION_RADIUS), "right"),
+    [],
+  );
+  const arrowDownPosition = useMemo(
+    () => arrowEdgePosition(arcPosition(ARC_BOTTOM_DEG, OPTION_RADIUS), "bottom"),
+    [],
+  );
+
   useEffect(() => {
     applyTweakColor(color);
   }, [color]);
+
+  useEffect(() => {
+    languageScrollRef.current = languageScroll;
+  }, [languageScroll]);
+
+  useEffect(() => {
+    if (!isLanguageOpen) {
+      if (languageScrollFrame.current) {
+        window.cancelAnimationFrame(languageScrollFrame.current);
+        languageScrollFrame.current = null;
+      }
+      return;
+    }
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const handleWheel = (event: WheelEvent) => {
+      event.preventDefault();
+
+      const delta = normalizeWheelDelta(event);
+
+      if (delta === 0) {
+        return;
+      }
+
+      const nextScroll = clampLanguageScroll(languageScrollRef.current + delta / WHEEL_PIXELS_PER_ITEM);
+      languageScrollRef.current = nextScroll;
+
+      if (languageScrollFrame.current) {
+        return;
+      }
+
+      languageScrollFrame.current = window.requestAnimationFrame(() => {
+        languageScrollFrame.current = null;
+        setLanguageScroll(languageScrollRef.current);
+      });
+    };
+
+    window.addEventListener("wheel", handleWheel, { passive: false });
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("wheel", handleWheel);
+      if (languageScrollFrame.current) {
+        window.cancelAnimationFrame(languageScrollFrame.current);
+        languageScrollFrame.current = null;
+      }
+    };
+  }, [isLanguageOpen]);
+
+  const centerScrollOnActive = useCallback(() => {
+    const activeIndex = LOCALES.findIndex((item) => item.code === locale);
+
+    if (activeIndex === -1) {
+      return;
+    }
+
+    const center = Math.floor(VISIBLE_LANGUAGES / 2);
+    const nextScroll = clampLanguageScroll(activeIndex - center);
+    languageScrollRef.current = nextScroll;
+    setLanguageScroll(nextScroll);
+  }, [locale]);
+
+  const toggleLanguage = useCallback(() => {
+    setIsLanguageOpen((current) => {
+      const next = !current;
+      if (next) {
+        centerScrollOnActive();
+      }
+      return next;
+    });
+  }, [centerScrollOnActive]);
+
+  useEffect(() => {
+    if (!isOpen) {
+      return;
+    }
+
+    const handlePointerDown = (event: PointerEvent) => {
+      const target = event.target;
+
+      if (!(target instanceof Node) || tweakRoot.current?.contains(target)) {
+        return;
+      }
+
+      if (isLanguageOpen) {
+        setIsLanguageOpen(false);
+        return;
+      }
+
+      closeTweak();
+    };
+
+    window.addEventListener("pointerdown", handlePointerDown, { capture: true });
+
+    return () => window.removeEventListener("pointerdown", handlePointerDown, { capture: true });
+  }, [closeTweak, isLanguageOpen, isOpen]);
 
   useEffect(() => {
     return () => {
@@ -298,12 +534,12 @@ export function TweakButton() {
       <div className="tweak-site-fx" data-motion={motion} aria-hidden="true">
         <canvas className="tweak-wave-canvas" ref={waveCanvas} />
       </div>
-      <div className="tweak" data-motion={motion} data-open={isOpen}>
+      <div className="tweak" data-motion={motion} data-open={isOpen} ref={tweakRoot}>
         <span className="tweak-bloom" aria-hidden="true" />
         <div className="tweak-panel" id={panelId} aria-hidden={!isOpen}>
           <div className="tweak-picker-shell">
             <input
-              aria-label="Site tint"
+              aria-label={copy.tweak.siteTint}
               className="tweak-picker"
               data-cursor="link"
               id={inputId}
@@ -318,6 +554,72 @@ export function TweakButton() {
           <span className="tweak-hex" aria-hidden="true">
             {color.slice(1)}
           </span>
+          <div className="tweak-lang" data-open={isLanguageOpen}>
+            <button
+              aria-controls={`${panelId}-languages`}
+              aria-expanded={isLanguageOpen}
+              aria-label={copy.tweak.languageToggle}
+              className="tweak-lang-toggle"
+              data-cursor="link"
+              onClick={toggleLanguage}
+              tabIndex={isOpen ? 0 : -1}
+              type="button"
+            >
+              <span>{localeMeta.short}</span>
+            </button>
+          </div>
+        </div>
+        <div
+          aria-label={copy.tweak.languageSelector}
+          className="tweak-lang-popover"
+          data-open={isLanguageOpen}
+          id={`${panelId}-languages`}
+          onKeyDown={handleLanguageKeyDown}
+          ref={languagePopover}
+          role="group"
+        >
+          <button
+            aria-label={copy.tweak.previousLanguages}
+            className="tweak-lang-arrow tweak-lang-arrow-up"
+            data-cursor="link"
+            disabled={languageScroll <= 0.001}
+            onClick={() => scrollLanguages(-1)}
+            style={positionStyle(arrowUpPosition)}
+            tabIndex={isLanguageOpen ? 0 : -1}
+            type="button"
+          >
+            <CaretRight aria-hidden="true" size={30} weight="bold" />
+          </button>
+          {visibleLanguages.map(({ item, slot }) => {
+            return (
+              <button
+                aria-label={item.label}
+                aria-pressed={item.code === locale}
+                className="tweak-lang-option"
+                data-active={item.code === locale}
+                data-cursor="link"
+                key={item.code}
+                onClick={() => selectLanguage(item.code)}
+                style={languageOptionStyle(slot)}
+                tabIndex={isLanguageOpen ? 0 : -1}
+                type="button"
+              >
+                {item.short}
+              </button>
+            );
+          })}
+          <button
+            aria-label={copy.tweak.nextLanguages}
+            className="tweak-lang-arrow tweak-lang-arrow-down"
+            data-cursor="link"
+            disabled={languageScroll >= MAX_LANGUAGE_SCROLL - 0.001}
+            onClick={() => scrollLanguages(1)}
+            style={positionStyle(arrowDownPosition)}
+            tabIndex={isLanguageOpen ? 0 : -1}
+            type="button"
+          >
+            <CaretDown aria-hidden="true" size={30} weight="bold" />
+          </button>
         </div>
         <button
           aria-controls={panelId}
@@ -327,7 +629,7 @@ export function TweakButton() {
           onClick={toggleTweak}
           type="button"
         >
-          tweak
+          {copy.tweak.label}
         </button>
       </div>
     </>

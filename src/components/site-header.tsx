@@ -4,16 +4,10 @@ import { useEffect, useState } from "react";
 
 import { ArrowUpRight } from "@phosphor-icons/react";
 
-const navItems = [
-  ["Services", "services"],
-  ["Workflow", "workflow"],
-  ["AI & Automation", "ai"],
-  ["Why NMC", "why"],
-  ["FAQ", "faq"],
-  ["Contact", "contact"],
-] as const;
+import { useLocale } from "@/lib/i18n";
 
 export function SiteHeader() {
+  const { copy } = useLocale();
   const [scrolled, setScrolled] = useState(false);
   const [active, setActive] = useState<string>("top");
 
@@ -27,7 +21,7 @@ export function SiteHeader() {
   }, []);
 
   useEffect(() => {
-    const ids = ["top", ...navItems.map(([, id]) => id)];
+    const ids = ["top", ...copy.header.nav.map(({ id }) => id)];
     const nodes = ids
       .map((id) => document.getElementById(id))
       .filter((node): node is HTMLElement => Boolean(node));
@@ -52,18 +46,18 @@ export function SiteHeader() {
     nodes.forEach((node) => observer.observe(node));
 
     return () => observer.disconnect();
-  }, []);
+  }, [copy.header.nav]);
 
   return (
     <header className="hdr" data-scrolled={scrolled}>
       <div className="shell hdr-row">
         <a className="hdr-mark" href="#top" data-cursor="link">
           <span className="hdr-mark-bug">N</span>
-          <span>NMC / software studio</span>
+          <span>{copy.header.brand}</span>
         </a>
 
-        <nav className="hdr-nav" aria-label="Primary">
-          {navItems.map(([label, id]) => (
+        <nav className="hdr-nav" aria-label={copy.header.primaryNavAria}>
+          {copy.header.nav.map(({ label, id }) => (
             <a
               href={`#${id}`}
               key={id}
@@ -77,14 +71,14 @@ export function SiteHeader() {
 
         <div className="hdr-actions">
           <a
-            aria-label="Start a project"
+            aria-label={copy.header.ctaAria}
             className="hdr-cta"
             href="#contact"
             data-cursor="mag"
-            data-cursor-label="Write"
+            data-cursor-label={copy.header.cursorWrite}
           >
             <span className="hdr-cta-dot" />
-            <span className="hdr-cta-text">Start a project</span>
+            <span className="hdr-cta-text">{copy.header.cta}</span>
             <ArrowUpRight size={14} weight="bold" />
           </a>
         </div>

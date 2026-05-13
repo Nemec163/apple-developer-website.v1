@@ -4,13 +4,12 @@ import { FormEvent, useState } from "react";
 
 import { CopyEmail } from "@/components/copy-email";
 import {
-  CONTACT_EMAIL,
-  CONTACT_SUBMIT_ERROR,
   type ContactFieldErrors,
   type ContactPayload,
   INQUIRY_OPTIONS,
   validateContactPayload,
 } from "@/lib/contact";
+import { useLocale } from "@/lib/i18n";
 
 const MESSAGE_MAX = 2000;
 
@@ -35,6 +34,7 @@ function hasErrors(errors: ContactFieldErrors) {
 }
 
 export function ContactForm() {
+  const { copy } = useLocale();
   const [form, setForm] = useState(initialFormState);
   const [errors, setErrors] = useState<ContactFieldErrors>({});
   const [submitState, setSubmitState] = useState<SubmitState>({ status: "idle" });
@@ -47,13 +47,26 @@ export function ContactForm() {
     setErrors((current) => ({ ...current, [field]: undefined }));
   }
 
+  function localizeErrors(nextErrors: ContactFieldErrors) {
+    const localized: ContactFieldErrors = {};
+
+    for (const field of Object.keys(nextErrors) as Array<keyof ContactFieldErrors>) {
+      localized[field] =
+        field in copy.form.errors
+          ? copy.form.errors[field as keyof typeof copy.form.errors]
+          : nextErrors[field];
+    }
+
+    return localized;
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     const validation = validateContactPayload(form);
 
     if (!validation.data || hasErrors(validation.errors)) {
-      setErrors(validation.errors);
+      setErrors(localizeErrors(validation.errors));
       setSubmitState({ status: "idle" });
       return;
     }
@@ -81,17 +94,17 @@ export function ContactForm() {
       }
 
       if (data.errors) {
-        setErrors(data.errors);
+        setErrors(localizeErrors(data.errors));
       }
 
       setSubmitState({
         status: "error",
-        message: data.error ?? CONTACT_SUBMIT_ERROR,
+        message: copy.form.submitError,
       });
     } catch {
       setSubmitState({
         status: "error",
-        message: CONTACT_SUBMIT_ERROR,
+        message: copy.form.submitError,
       });
     }
   }
@@ -102,11 +115,12 @@ export function ContactForm() {
         <span className="form-success-mark" aria-hidden="true">
           ✓
         </span>
-        <span className="mono form-success-meta">Inquiry sent</span>
-        <h3 className="form-success-h">Message received.</h3>
+        <span className="mono form-success-meta">{copy.form.successMeta}</span>
+        <h3 className="form-success-h">{copy.form.successTitle}</h3>
         <p>
-          We&apos;ll reply to <b>{submitState.email}</b> within one working day. If urgent, write
-          directly to {CONTACT_EMAIL}.
+          {copy.form.successBody.split("{email}")[0]}
+          <b>{submitState.email}</b>
+          {copy.form.successBody.split("{email}")[1]}
         </p>
         <button
           className="form-submit"
@@ -114,7 +128,7 @@ export function ContactForm() {
           onClick={() => setSubmitState({ status: "idle" })}
           type="button"
         >
-          <span>Start another brief</span>
+          <span>{copy.form.anotherBrief}</span>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
             <path d="M7 17 17 7M9 7h8v8" />
           </svg>
@@ -127,11 +141,8 @@ export function ContactForm() {
     <form className="form-card" onSubmit={handleSubmit} noValidate>
       <div className="form-topline">
         <div>
-          <span className="mono form-topline-label">Start the conversation</span>
-          <p className="form-intro">
-            A short note is enough. Share the current problem, timeline, and what is already in
-            the way.
-          </p>
+          <span className="mono form-topline-label">{copy.form.topline}</span>
+          <p className="form-intro">{copy.form.intro}</p>
         </div>
         <CopyEmail />
       </div>
@@ -139,7 +150,7 @@ export function ContactForm() {
       <div className="form-grid">
         <div className="field">
           <label className="field-label" htmlFor="name">
-            Name
+            {copy.form.labels.name}
           </label>
           <input
             aria-describedby={errors.name ? "name-error" : undefined}
@@ -150,7 +161,7 @@ export function ContactForm() {
             disabled={isSubmitting}
             id="name"
             onChange={(event) => updateField("name", event.target.value)}
-            placeholder="Your name"
+            placeholder={copy.form.placeholders.name}
             type="text"
             value={form.name}
           />
@@ -163,7 +174,7 @@ export function ContactForm() {
 
         <div className="field">
           <label className="field-label" htmlFor="email">
-            Email
+            {copy.form.labels.email}
           </label>
           <input
             aria-describedby={errors.email ? "email-error" : undefined}
@@ -174,7 +185,7 @@ export function ContactForm() {
             disabled={isSubmitting}
             id="email"
             onChange={(event) => updateField("email", event.target.value)}
-            placeholder="you@company.com"
+            placeholder={copy.form.placeholders.email}
             type="email"
             value={form.email}
           />
@@ -187,7 +198,7 @@ export function ContactForm() {
 
         <div className="field field-full">
           <label className="field-label" htmlFor="company">
-            Company <span className="field-opt">Optional</span>
+            {copy.form.labels.company} <span className="field-opt">{copy.form.labels.optional}</span>
           </label>
           <input
             aria-describedby={errors.company ? "company-error" : undefined}
@@ -198,7 +209,7 @@ export function ContactForm() {
             disabled={isSubmitting}
             id="company"
             onChange={(event) => updateField("company", event.target.value)}
-            placeholder="Product team, operator, or studio"
+            placeholder={copy.form.placeholders.company}
             type="text"
             value={form.company}
           />
@@ -211,7 +222,7 @@ export function ContactForm() {
 
         <div className="field field-full">
           <label className="field-label" htmlFor="inquiryType">
-            Inquiry type
+            {copy.form.labels.inquiryType}
           </label>
           <div className="form-select-wrap">
             <select
@@ -228,7 +239,7 @@ export function ContactForm() {
             >
               {INQUIRY_OPTIONS.map((option) => (
                 <option key={option.value} value={option.value}>
-                  {option.label}
+                  {copy.form.inquiryOptions[option.value]}
                 </option>
               ))}
             </select>
@@ -255,7 +266,7 @@ export function ContactForm() {
         <div className="field field-full">
           <div className="field-label-row">
             <label className="field-label" htmlFor="message">
-              Message
+              {copy.form.labels.message}
             </label>
             <span className="field-count" aria-live="polite">
               {messageLength} / {MESSAGE_MAX}
@@ -270,7 +281,7 @@ export function ContactForm() {
             id="message"
             maxLength={MESSAGE_MAX}
             onChange={(event) => updateField("message", event.target.value)}
-            placeholder="What are you trying to ship, by when, and what's currently in the way?"
+            placeholder={copy.form.placeholders.message}
             value={form.message}
           />
           {errors.message ? (
@@ -279,13 +290,13 @@ export function ContactForm() {
             </span>
           ) : (
             <span className="field-hint" id="message-note">
-              Short, sharp context is enough. We can scope the rest together.
+              {copy.form.hint}
             </span>
           )}
         </div>
 
         <div className="field field-full visually-hidden" aria-hidden="true">
-          <label htmlFor="hp_field">Leave this field empty</label>
+          <label htmlFor="hp_field">{copy.form.labels.hp}</label>
           <input
             autoComplete="off"
             id="hp_field"
@@ -312,7 +323,7 @@ export function ContactForm() {
                 </svg>
               </span>
             </span>
-            <span>I agree to be contacted regarding this request.</span>
+            <span>{copy.form.consent}</span>
           </label>
           {errors.consent ? <span className="field-err">{errors.consent}</span> : null}
         </div>
@@ -322,22 +333,22 @@ export function ContactForm() {
         <button
           className="form-submit"
           data-cursor="mag"
-          data-cursor-label="Send"
+          data-cursor-label={copy.form.cursorSend}
           disabled={isSubmitting}
           type="submit"
         >
           {isSubmitting ? (
-            <span>Sending now…</span>
+            <span>{copy.form.sending}</span>
           ) : (
             <>
-              <span>Send the brief</span>
+              <span>{copy.form.send}</span>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
                 <path d="M7 17 17 7M9 7h8v8" />
               </svg>
             </>
           )}
         </button>
-        <span className="form-caption">Usually answered within one working day.</span>
+        <span className="form-caption">{copy.form.caption}</span>
       </div>
 
       {submitState.status === "error" ? <p className="field-err">{submitState.message}</p> : null}

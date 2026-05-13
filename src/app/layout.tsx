@@ -108,7 +108,18 @@ const organizationJsonLd = {
       "@type": "ContactPoint",
       contactType: "customer support",
       email: CONTACT_EMAIL,
-      availableLanguage: ["English"],
+      availableLanguage: [
+        "English",
+        "Russian",
+        "Hebrew",
+        "Spanish",
+        "French",
+        "German",
+        "Italian",
+        "Chinese",
+        "Korean",
+        "Japanese",
+      ],
     },
   ],
   knowsAbout: [
@@ -130,7 +141,7 @@ export default function RootLayout({
   children: ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body className={`${archivo.variable} ${instrumentSerif.variable} ${jetBrainsMono.variable}`}>
         {children}
         <script

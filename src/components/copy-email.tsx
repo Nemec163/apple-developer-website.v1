@@ -5,12 +5,14 @@ import { useEffect, useRef, useState } from "react";
 import { Check, CopySimple } from "@phosphor-icons/react";
 
 import { CONTACT_EMAIL } from "@/lib/contact";
+import { useLocale } from "@/lib/i18n";
 
 type CopyEmailProps = {
   email?: string;
 };
 
 export function CopyEmail({ email = CONTACT_EMAIL }: CopyEmailProps) {
+  const { copy } = useLocale();
   const [copied, setCopied] = useState(false);
   const timeoutRef = useRef<number | null>(null);
 
@@ -44,14 +46,16 @@ export function CopyEmail({ email = CONTACT_EMAIL }: CopyEmailProps) {
 
   return (
     <button
-      aria-label={copied ? "Email copied" : `Copy ${email} to clipboard`}
+      aria-label={
+        copied ? copy.copyEmail.copiedAria : copy.copyEmail.copyAria.replace("{email}", email)
+      }
       className="copy-email"
       data-cursor="link"
       data-state={copied ? "copied" : "idle"}
       onClick={handleCopy}
       type="button"
     >
-      <span>{copied ? "Copied" : "Copy email"}</span>
+      <span>{copied ? copy.copyEmail.copied : copy.copyEmail.copy}</span>
       <span aria-hidden="true">
         {copied ? <Check size={16} weight="bold" /> : <CopySimple size={16} weight="bold" />}
       </span>

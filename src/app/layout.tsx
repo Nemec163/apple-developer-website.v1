@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 import { Archivo, Instrument_Serif, JetBrains_Mono } from "next/font/google";
 
 import { CONTACT_EMAIL } from "@/lib/contact";
@@ -81,11 +82,52 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  colorScheme: "dark",
+  colorScheme: "dark light",
   themeColor: "#0a0a0a",
   width: "device-width",
   initialScale: 1,
 };
+
+const themeInitScript = `
+try {
+  const theme = window.localStorage.getItem("nmc:tweak-theme");
+  const color = window.localStorage.getItem("nmc:tweak-color");
+  if (theme === "light" || theme === "dark") {
+    document.documentElement.dataset.theme = theme;
+    document.documentElement.style.colorScheme = theme;
+    document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
+      meta.setAttribute("content", theme === "light" ? "#f5f5f7" : "#0a0a0a");
+    });
+  }
+  if (/^#[0-9a-f]{6}$/i.test(color || "")) {
+    const r = Number.parseInt(color.slice(1, 3), 16);
+    const g = Number.parseInt(color.slice(3, 5), 16);
+    const b = Number.parseInt(color.slice(5, 7), 16);
+    const rgb = r + " " + g + " " + b;
+    const canvasRgb = r + "," + g + "," + b;
+    const isLight = theme === "light";
+    const toLinear = (channel) => {
+      const value = channel / 255;
+      return value <= 0.03928 ? value / 12.92 : Math.pow((value + 0.055) / 1.055, 2.4);
+    };
+    const luminance = toLinear(r) * 0.2126 + toLinear(g) * 0.7152 + toLinear(b) * 0.0722;
+    const cursorRgb = luminance < 0.08 ? "255 255 255" : rgb;
+    const cursorLabel = (luminance < 0.08 || luminance > 0.45) ? "#0a0a0a" : "#f5f5f7";
+    document.documentElement.style.setProperty("--tweak-source-rgb", rgb);
+    document.documentElement.style.setProperty("--tweak-source-canvas-rgb", canvasRgb);
+    document.documentElement.style.setProperty("--tweak-rgb", rgb);
+    document.documentElement.style.setProperty("--tweak-canvas-rgb", canvasRgb);
+    document.documentElement.style.setProperty("--fg", "rgb(" + rgb + ")");
+    document.documentElement.style.setProperty("--fg-dim", "rgb(" + rgb + " / " + (isLight ? "0.64" : "0.58") + ")");
+    document.documentElement.style.setProperty("--fg-faint", "rgb(" + rgb + " / " + (isLight ? "0.36" : "0.32") + ")");
+    document.documentElement.style.setProperty("--line", "rgb(" + rgb + " / " + (isLight ? "0.16" : "0.12") + ")");
+    document.documentElement.style.setProperty("--line-2", "rgb(" + rgb + " / " + (isLight ? "0.28" : "0.22") + ")");
+    document.documentElement.style.setProperty("--accent", "rgb(" + rgb + ")");
+    document.documentElement.style.setProperty("--cursor-rgb", cursorRgb);
+    document.documentElement.style.setProperty("--cursor-label", cursorLabel);
+  }
+} catch (_) {}
+`;
 
 const organizationJsonLd = {
   "@context": "https://schema.org",
@@ -141,8 +183,13 @@ export default function RootLayout({
   children: ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" data-theme="dark" suppressHydrationWarning>
       <body className={`${archivo.variable} ${instrumentSerif.variable} ${jetBrainsMono.variable}`}>
+        <Script
+          id="tweak-theme-init"
+          strategy="beforeInteractive"
+          dangerouslySetInnerHTML={{ __html: themeInitScript }}
+        />
         {children}
         <script
           type="application/ld+json"

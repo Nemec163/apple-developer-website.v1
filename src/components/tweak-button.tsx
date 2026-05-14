@@ -8,17 +8,24 @@ import {
   useCallback,
   useEffect,
   useId,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
 } from "react";
-import { CaretDown, CaretRight } from "@phosphor-icons/react";
+import { CaretDown, CaretRight, Moon, Sun } from "@phosphor-icons/react";
 
 import { LOCALES, type LocaleCode, useLocale } from "@/lib/i18n";
 
-const STORAGE_KEY = "nmc:tweak-color";
+type ThemeMode = "dark" | "light";
+type Rgb = { r: number; g: number; b: number };
+
+const COLOR_STORAGE_KEY = "nmc:tweak-color";
+const THEME_STORAGE_KEY = "nmc:tweak-theme";
 const DEFAULT_COLOR = "#f5f5f0";
+const DEFAULT_THEME: ThemeMode = "dark";
 const TWEAK_EVENT = "nmc:tweak-color-change";
+const TWEAK_THEME_EVENT = "nmc:tweak-theme-change";
 
 const VISIBLE_LANGUAGES = 5;
 const ARC_CENTER_DEG = 225;
@@ -101,6 +108,10 @@ function normalizeHex(value: string | null) {
   return null;
 }
 
+function normalizeTheme(value: string | null): ThemeMode | null {
+  return value === "dark" || value === "light" ? value : null;
+}
+
 function hexToRgb(hex: string) {
   return {
     r: Number.parseInt(hex.slice(1, 3), 16),
@@ -109,20 +120,76 @@ function hexToRgb(hex: string) {
   };
 }
 
-function applyTweakColor(hex: string) {
-  const { r, g, b } = hexToRgb(hex);
+function getRelativeLuminance({ r, g, b }: Rgb) {
+  const toLinear = (channel: number) => {
+    const value = channel / 255;
+
+    return value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  };
+
+  return toLinear(r) * 0.2126 + toLinear(g) * 0.7152 + toLinear(b) * 0.0722;
+}
+
+function getContrastRatio(first: Rgb, second: Rgb) {
+  const firstLuminance = getRelativeLuminance(first);
+  const secondLuminance = getRelativeLuminance(second);
+  const lighter = Math.max(firstLuminance, secondLuminance);
+  const darker = Math.min(firstLuminance, secondLuminance);
+
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+function getThemeSafeAccentHex(hex: string, theme: ThemeMode) {
+  const source = hexToRgb(hex);
+  const themeBackground = theme === "light" ? { r: 245, g: 245, b: 247 } : { r: 10, g: 10, b: 10 };
+
+  if (getContrastRatio(source, themeBackground) >= 3) {
+    return hex;
+  }
+
+  return theme === "light" ? "#000000" : "#ffffff";
+}
+
+function getCssRgb({ r, g, b }: Rgb) {
+  return `${r} ${g} ${b}`;
+}
+
+function getCanvasRgb({ r, g, b }: Rgb) {
+  return `${r},${g},${b}`;
+}
+
+function applyTweakAppearance(hex: string, theme: ThemeMode) {
+  const source = hexToRgb(hex);
+  const { r, g, b } = source;
   const root = document.documentElement;
   const rgb = `${r} ${g} ${b}`;
   const canvasRgb = `${r},${g},${b}`;
+  const dimAlpha = theme === "light" ? 0.64 : 0.58;
+  const faintAlpha = theme === "light" ? 0.36 : 0.32;
+  const lineAlpha = theme === "light" ? 0.16 : 0.12;
+  const line2Alpha = theme === "light" ? 0.28 : 0.22;
+  const cursorSource = getRelativeLuminance(source) < 0.08 ? { r: 255, g: 255, b: 255 } : source;
+  const cursorRgb = getCssRgb(cursorSource);
+  const cursorLabel = getRelativeLuminance(cursorSource) > 0.45 ? "#0a0a0a" : "#f5f5f7";
 
+  root.dataset.theme = theme;
+  root.style.setProperty("color-scheme", theme);
+  root.style.setProperty("--tweak-source-rgb", getCssRgb(source));
+  root.style.setProperty("--tweak-source-canvas-rgb", getCanvasRgb(source));
   root.style.setProperty("--tweak-rgb", rgb);
   root.style.setProperty("--tweak-canvas-rgb", canvasRgb);
-  root.style.setProperty("--fg", hex);
-  root.style.setProperty("--fg-dim", `rgb(${rgb} / 0.58)`);
-  root.style.setProperty("--fg-faint", `rgb(${rgb} / 0.32)`);
-  root.style.setProperty("--line", `rgb(${rgb} / 0.12)`);
-  root.style.setProperty("--line-2", `rgb(${rgb} / 0.22)`);
-  root.style.setProperty("--accent", hex);
+  root.style.setProperty("--fg", `rgb(${rgb})`);
+  root.style.setProperty("--fg-dim", `rgb(${rgb} / ${dimAlpha})`);
+  root.style.setProperty("--fg-faint", `rgb(${rgb} / ${faintAlpha})`);
+  root.style.setProperty("--line", `rgb(${rgb} / ${lineAlpha})`);
+  root.style.setProperty("--line-2", `rgb(${rgb} / ${line2Alpha})`);
+  root.style.setProperty("--accent", `rgb(${rgb})`);
+  root.style.setProperty("--cursor-rgb", cursorRgb);
+  root.style.setProperty("--cursor-label", cursorLabel);
+
+  document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((meta) => {
+    meta.content = theme === "light" ? "#f5f5f7" : "#0a0a0a";
+  });
 }
 
 export function TweakButton() {
@@ -139,13 +206,10 @@ export function TweakButton() {
   const [languageScroll, setLanguageScroll] = useState(0);
   const [motion, setMotion] = useState<"idle" | "open" | "close">("idle");
   const motionTimeout = useRef<number | null>(null);
-  const [color, setColor] = useState(() => {
-    if (typeof window === "undefined") {
-      return DEFAULT_COLOR;
-    }
-
-    return normalizeHex(window.localStorage.getItem(STORAGE_KEY)) ?? DEFAULT_COLOR;
-  });
+  const [color, setColor] = useState(DEFAULT_COLOR);
+  const [theme, setTheme] = useState<ThemeMode>(DEFAULT_THEME);
+  const colorRef = useRef(color);
+  const themeRef = useRef(theme);
 
   const playMotion = useCallback((nextMotion: "open" | "close") => {
     if (motionTimeout.current) {
@@ -219,9 +283,26 @@ export function TweakButton() {
     [],
   );
 
+  useLayoutEffect(() => {
+    const nextColor = normalizeHex(window.localStorage.getItem(COLOR_STORAGE_KEY)) ?? DEFAULT_COLOR;
+    const nextTheme = normalizeTheme(window.localStorage.getItem(THEME_STORAGE_KEY)) ?? DEFAULT_THEME;
+
+    colorRef.current = nextColor;
+    themeRef.current = nextTheme;
+    applyTweakAppearance(nextColor, nextTheme);
+
+    const frame = window.requestAnimationFrame(() => {
+      setColor(nextColor);
+      setTheme(nextTheme);
+    });
+
+    return () => window.cancelAnimationFrame(frame);
+  }, []);
+
   useEffect(() => {
-    applyTweakColor(color);
-  }, [color]);
+    colorRef.current = color;
+    themeRef.current = theme;
+  }, [color, theme]);
 
   useEffect(() => {
     languageScrollRef.current = languageScroll;
@@ -499,26 +580,57 @@ export function TweakButton() {
   }, [closeTweak, isOpen]);
 
   useEffect(() => {
-    const syncColor = (event: StorageEvent) => {
-      if (event.key !== STORAGE_KEY) {
+    const syncPreferences = (event: StorageEvent) => {
+      if (event.key === COLOR_STORAGE_KEY) {
+        const nextColor = normalizeHex(event.newValue) ?? DEFAULT_COLOR;
+
+        colorRef.current = nextColor;
+        setColor(nextColor);
+        applyTweakAppearance(nextColor, themeRef.current);
+        window.dispatchEvent(
+          new CustomEvent(TWEAK_EVENT, { detail: { color: nextColor, theme: themeRef.current } }),
+        );
         return;
       }
 
-      const nextColor = normalizeHex(event.newValue) ?? DEFAULT_COLOR;
-      setColor(nextColor);
-      applyTweakColor(nextColor);
+      if (event.key === THEME_STORAGE_KEY) {
+        const nextTheme = normalizeTheme(event.newValue) ?? DEFAULT_THEME;
+
+        themeRef.current = nextTheme;
+        setTheme(nextTheme);
+        applyTweakAppearance(colorRef.current, nextTheme);
+        window.dispatchEvent(
+          new CustomEvent(TWEAK_THEME_EVENT, { detail: { color: colorRef.current, theme: nextTheme } }),
+        );
+      }
     };
 
-    window.addEventListener("storage", syncColor);
+    window.addEventListener("storage", syncPreferences);
 
-    return () => window.removeEventListener("storage", syncColor);
+    return () => window.removeEventListener("storage", syncPreferences);
   }, []);
 
   function updateColor(nextColor: string) {
+    colorRef.current = nextColor;
     setColor(nextColor);
-    applyTweakColor(nextColor);
-    window.localStorage.setItem(STORAGE_KEY, nextColor);
-    window.dispatchEvent(new CustomEvent(TWEAK_EVENT, { detail: { color: nextColor } }));
+    applyTweakAppearance(nextColor, themeRef.current);
+    window.localStorage.setItem(COLOR_STORAGE_KEY, nextColor);
+    window.dispatchEvent(new CustomEvent(TWEAK_EVENT, { detail: { color: nextColor, theme: themeRef.current } }));
+  }
+
+  function toggleThemeMode() {
+    const nextTheme = theme === "dark" ? "light" : "dark";
+    const nextColor = getThemeSafeAccentHex(colorRef.current, nextTheme);
+
+    setColor(nextColor);
+    setTheme(nextTheme);
+    colorRef.current = nextColor;
+    themeRef.current = nextTheme;
+    applyTweakAppearance(nextColor, nextTheme);
+    window.localStorage.setItem(COLOR_STORAGE_KEY, nextColor);
+    window.localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
+    window.dispatchEvent(new CustomEvent(TWEAK_EVENT, { detail: { color: nextColor, theme: nextTheme } }));
+    window.dispatchEvent(new CustomEvent(TWEAK_THEME_EVENT, { detail: { color: nextColor, theme: nextTheme } }));
   }
 
   function handleColorInput(event: FormEvent<HTMLInputElement>) {
@@ -528,6 +640,8 @@ export function TweakButton() {
   function handleColorCommit(event: ChangeEvent<HTMLInputElement>) {
     updateColor(normalizeHex(event.currentTarget.value) ?? DEFAULT_COLOR);
   }
+
+  const themeToggleLabel = theme === "dark" ? copy.tweak.switchToLightTheme : copy.tweak.switchToDarkTheme;
 
   return (
     <>
@@ -568,6 +682,21 @@ export function TweakButton() {
               <span>{localeMeta.short}</span>
             </button>
           </div>
+          <button
+            aria-label={themeToggleLabel}
+            aria-pressed={theme === "light"}
+            className="tweak-theme-toggle"
+            data-cursor="link"
+            onClick={toggleThemeMode}
+            tabIndex={isOpen ? 0 : -1}
+            type="button"
+          >
+            {theme === "dark" ? (
+              <Sun aria-hidden="true" size={20} weight="bold" />
+            ) : (
+              <Moon aria-hidden="true" size={20} weight="bold" />
+            )}
+          </button>
         </div>
         <div
           aria-label={copy.tweak.languageSelector}

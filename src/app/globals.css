@@ -1,15 +1,38 @@
 :root {
+  --tweak-source-rgb: 245 245 240;
+  --tweak-source-canvas-rgb: 245,245,240;
   --tweak-rgb: 245 245 240;
   --tweak-canvas-rgb: 245,245,240;
   --bg: #0a0a0a;
+  --bg-rgb: 10 10 10;
   --bg-alt: #111111;
+  --bg-alt-rgb: 17 17 17;
   --panel: #141414;
+  --panel-rgb: 20 20 20;
   --fg: rgb(var(--tweak-rgb));
   --fg-dim: rgb(var(--tweak-rgb) / 0.58);
   --fg-faint: rgb(var(--tweak-rgb) / 0.32);
   --line: rgb(var(--tweak-rgb) / 0.12);
   --line-2: rgb(var(--tweak-rgb) / 0.22);
   --accent: rgb(var(--tweak-rgb));
+  --cursor-rgb: var(--tweak-rgb);
+  --cursor-label: var(--bg);
+  --overlay-rgb: 10 10 10;
+  --shadow-rgb: 0 0 0;
+  --canvas-bg-0: #080808;
+  --canvas-bg-1: #0a0a0a;
+  --canvas-bg-2: #101010;
+  --canvas-composite: screen;
+  --motion-bg:
+    radial-gradient(ellipse at 76% 42%, rgb(var(--tweak-rgb) / 0.08), transparent 38%),
+    radial-gradient(ellipse at 20% 78%, rgb(var(--tweak-rgb) / 0.032), transparent 34%),
+    linear-gradient(135deg, #080808, #0a0a0a 48%, #101010),
+    #0a0a0a;
+  --motion-vignette:
+    radial-gradient(ellipse at 30% 45%, rgba(10, 10, 10, 0.52), transparent 36%),
+    radial-gradient(ellipse at 72% 54%, rgba(10, 10, 10, 0.1), transparent 42%),
+    linear-gradient(90deg, rgba(10, 10, 10, 0.58), rgba(10, 10, 10, 0.04) 50%, rgba(10, 10, 10, 0.22)),
+    linear-gradient(180deg, rgba(10, 10, 10, 0.1), rgba(10, 10, 10, 0.38));
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --tweak-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -27,6 +50,44 @@
   --motion-timeline: 0;
   --motion-velocity: 0;
   --motion-intensity: 0.42;
+  --giant-bg-blend: difference;
+}
+
+html[data-theme="light"] {
+  --tweak-rgb: var(--tweak-source-rgb);
+  --tweak-canvas-rgb: var(--tweak-source-canvas-rgb);
+  --bg: #f5f5f7;
+  --bg-rgb: 245 245 247;
+  --bg-alt: #ebedf0;
+  --bg-alt-rgb: 235 237 240;
+  --panel: #ffffff;
+  --panel-rgb: 255 255 255;
+  --fg: rgb(var(--tweak-rgb));
+  --fg-dim: rgb(var(--tweak-rgb) / 0.64);
+  --fg-faint: rgb(var(--tweak-rgb) / 0.36);
+  --line: rgb(var(--tweak-rgb) / 0.16);
+  --line-2: rgb(var(--tweak-rgb) / 0.28);
+  --accent: rgb(var(--tweak-rgb));
+  --cursor-rgb: var(--tweak-rgb);
+  --cursor-label: #0a0a0a;
+  --overlay-rgb: 18 18 18;
+  --shadow-rgb: 28 30 34;
+  --canvas-bg-0: #f9fafb;
+  --canvas-bg-1: #f5f5f7;
+  --canvas-bg-2: #ebeef2;
+  --canvas-composite: multiply;
+  --motion-bg:
+    radial-gradient(ellipse at 76% 42%, rgb(var(--tweak-rgb) / 0.08), transparent 38%),
+    radial-gradient(ellipse at 18% 78%, rgb(var(--tweak-rgb) / 0.032), transparent 34%),
+    linear-gradient(135deg, #fbfbfd, #f5f5f7 50%, #eceff2),
+    #f5f5f7;
+  --motion-vignette:
+    radial-gradient(ellipse at 30% 45%, rgb(var(--bg-rgb) / 0.12), transparent 36%),
+    radial-gradient(ellipse at 72% 54%, rgb(var(--tweak-rgb) / 0.035), transparent 42%),
+    linear-gradient(90deg, rgb(var(--bg-rgb) / 0.28), rgb(var(--bg-rgb) / 0.02) 52%, rgb(var(--bg-rgb) / 0.2)),
+    linear-gradient(180deg, rgb(var(--bg-rgb) / 0.04), rgb(var(--bg-rgb) / 0.24));
+  --giant-bg-blend: multiply;
+  color-scheme: light;
 }
 
 *,
@@ -53,7 +114,7 @@ html {
 body {
   min-height: 100vh;
   overflow-x: hidden;
-  background: #0a0a0a;
+  background: var(--bg);
   color: var(--fg);
   font-family: var(--font-display), system-ui, sans-serif;
   font-size: 17px;
@@ -74,11 +135,7 @@ main,
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
-  background:
-    radial-gradient(ellipse at 76% 42%, rgb(var(--tweak-rgb) / 0.08), transparent 38%),
-    radial-gradient(ellipse at 20% 78%, rgb(var(--tweak-rgb) / 0.032), transparent 34%),
-    linear-gradient(135deg, #080808, #0a0a0a 48%, #101010),
-    #0a0a0a;
+  background: var(--motion-bg);
 }
 
 .site-motion-bg-canvas {
@@ -131,11 +188,7 @@ main,
 
 .site-motion-bg-vignette {
   z-index: 4;
-  background:
-    radial-gradient(ellipse at 30% 45%, rgba(10, 10, 10, 0.52), transparent 36%),
-    radial-gradient(ellipse at 72% 54%, rgba(10, 10, 10, 0.1), transparent 42%),
-    linear-gradient(90deg, rgba(10, 10, 10, 0.58), rgba(10, 10, 10, 0.04) 50%, rgba(10, 10, 10, 0.22)),
-    linear-gradient(180deg, rgba(10, 10, 10, 0.1), rgba(10, 10, 10, 0.38));
+  background: var(--motion-vignette);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -263,7 +316,7 @@ html:lang(ja) .mono {
   left: 50%;
   width: 6px;
   height: 6px;
-  background: var(--fg);
+  background: rgb(var(--cursor-rgb));
   border-radius: 50%;
   transform: translate(-50%, -50%);
   transition: width 220ms var(--ease), height 220ms var(--ease);
@@ -275,7 +328,7 @@ html:lang(ja) .mono {
   left: 50%;
   width: 36px;
   height: 36px;
-  border: 1px solid var(--fg);
+  border: 1px solid rgb(var(--cursor-rgb));
   border-radius: 50%;
   transform: translate(-50%, -50%);
   transition:
@@ -293,7 +346,7 @@ html:lang(ja) .mono {
   font-size: 10px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--bg);
+  color: var(--cursor-label);
   opacity: 0;
   white-space: nowrap;
   transition: opacity 180ms;
@@ -313,13 +366,13 @@ html:lang(ja) .mono {
 .cursor[data-hover="mag"] .cursor-ring {
   width: 84px;
   height: 84px;
-  background: var(--fg);
+  background: rgb(var(--cursor-rgb));
 }
 
 .cursor[data-hover="drag"] .cursor-ring {
   width: 96px;
   height: 96px;
-  background: var(--fg);
+  background: rgb(var(--cursor-rgb));
 }
 
 .cursor[data-hover="mag"] .cursor-label,
@@ -348,7 +401,7 @@ html:lang(ja) .mono {
 }
 
 .hdr[data-scrolled="true"] {
-  background: rgba(10, 10, 10, 0.72);
+  background: rgb(var(--panel-rgb) / 0.72);
   backdrop-filter: blur(18px) saturate(140%);
   border-bottom-color: var(--line);
 }
@@ -390,7 +443,7 @@ html:lang(ja) .mono {
   padding: 4px;
   border: 1px solid var(--line);
   border-radius: 999px;
-  background: rgba(20, 20, 20, 0.6);
+  background: rgb(var(--panel-rgb) / 0.6);
 }
 
 .hdr-nav a {
@@ -480,7 +533,7 @@ html:lang(ja) .mono {
   padding: 8px 14px;
   border: 1px solid var(--line-2);
   border-radius: 999px;
-  background: rgba(20, 20, 20, 0.6);
+  background: rgb(var(--panel-rgb) / 0.6);
 }
 
 .hero-status-right {
@@ -922,7 +975,7 @@ html:lang(ja) .mono {
   place-items: center;
   overflow: hidden;
   padding: 0 20px;
-  background: linear-gradient(135deg, #1a1a1a, #0a0a0a);
+  background: linear-gradient(135deg, var(--bg-alt), var(--bg));
 }
 
 .svc-preview-inner::before {
@@ -1042,7 +1095,7 @@ html:lang(ja) .mono {
 }
 
 .proc-card:hover .proc-card-desc {
-  color: rgba(10, 10, 10, 0.8);
+  color: rgb(var(--bg-rgb) / 0.8);
 }
 
 .proc-card-tags {
@@ -1495,7 +1548,7 @@ html:lang(ja) .mono {
   display: grid;
   place-items: center;
   padding: clamp(14px, 3vw, 36px);
-  background: rgba(10, 10, 10, 0.84);
+  background: rgb(var(--overlay-rgb) / 0.58);
   backdrop-filter: blur(18px);
 }
 
@@ -1509,7 +1562,7 @@ html:lang(ja) .mono {
   border: 1px solid var(--line);
   border-radius: 24px;
   background: var(--panel);
-  box-shadow: 0 32px 120px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 32px 120px rgb(var(--shadow-rgb) / 0.24);
 }
 
 .stack-modal-top {
@@ -1708,7 +1761,7 @@ html:lang(ja) .mono {
   padding: 10px 18px;
   border: 1px solid var(--line-2);
   border-radius: 999px;
-  background: rgba(10, 10, 10, 0.84);
+  background: rgb(var(--panel-rgb) / 0.84);
   color: var(--fg);
   font-family: var(--font-mono), ui-monospace, monospace;
   font-size: 0.66rem;
@@ -1802,7 +1855,7 @@ html:lang(ja) .mono {
 }
 
 .why-card:hover .why-card-index {
-  color: rgba(10, 10, 10, 0.6);
+  color: rgb(var(--bg-rgb) / 0.6);
 }
 
 .why-card-title {
@@ -1810,7 +1863,7 @@ html:lang(ja) .mono {
 }
 
 .why-card:hover .why-card-copy {
-  color: rgba(10, 10, 10, 0.75);
+  color: rgb(var(--bg-rgb) / 0.75);
 }
 
 .faq-list {
@@ -2291,7 +2344,7 @@ html:lang(ja) .mono {
   padding: 4px 10px;
   border: 1px solid var(--line);
   border-radius: 999px;
-  background: rgba(20, 20, 20, 0.6);
+  background: rgb(var(--panel-rgb) / 0.6);
   color: var(--fg-dim);
   pointer-events: none;
   backdrop-filter: blur(10px);
@@ -2303,7 +2356,10 @@ html:lang(ja) .mono {
   --tweak-button: 62px;
   --tweak-edge-x: 0px;
   --tweak-edge-y: 0px;
-  --tweak-tuck: 68px;
+  --tweak-tuck: clamp(44px, 7vw, 52px);
+  --tweak-control-radius: 80px;
+  --tweak-control-diagonal: 57px;
+  --tweak-hex-offset: 29px;
   --tweak-anchor-x: calc(var(--tweak-radius) + var(--tweak-edge-x) - var(--tweak-tuck));
   --tweak-anchor-y: calc(var(--tweak-radius) + var(--tweak-edge-y) - var(--tweak-tuck));
   position: fixed;
@@ -2321,7 +2377,7 @@ html:lang(ja) .mono {
   --tweak-radius: 123px;
   --tweak-edge-x: 0px;
   --tweak-edge-y: 0px;
-  --tweak-tuck: 68px;
+  --tweak-tuck: clamp(44px, 7vw, 52px);
   --tweak-anchor-x: calc(var(--tweak-radius) + var(--tweak-edge-x) - var(--tweak-tuck));
   --tweak-anchor-y: calc(var(--tweak-radius) + var(--tweak-edge-y) - var(--tweak-tuck));
   position: fixed;
@@ -2348,7 +2404,7 @@ html:lang(ja) .mono {
     radial-gradient(ellipse at 30% 25%, rgb(var(--tweak-rgb) / 0.06), transparent 60%),
     var(--panel);
   box-shadow:
-    0 28px 90px rgba(0, 0, 0, 0.42),
+    0 28px 90px rgb(var(--shadow-rgb) / 0.28),
     0 0 0 1px var(--line-2);
   opacity: 0;
   transform: scale(calc(var(--tweak-button) / var(--tweak-size)));
@@ -2409,7 +2465,7 @@ html:lang(ja) .mono {
   transform: translate(-50%, -50%) scale(1.04);
   box-shadow:
     0 0 0 1px rgb(var(--tweak-rgb) / 0.22),
-    0 18px 42px rgba(0, 0, 0, 0.4);
+    0 18px 42px rgb(var(--shadow-rgb) / 0.24);
 }
 
 .tweak-panel {
@@ -2441,7 +2497,7 @@ html:lang(ja) .mono {
 
 .tweak-picker-shell {
   position: absolute;
-  top: 42px;
+  top: calc(50% - var(--tweak-control-radius));
   left: 50%;
   width: 40px;
   height: 40px;
@@ -2457,7 +2513,7 @@ html:lang(ja) .mono {
   border: 1px solid rgb(var(--tweak-rgb) / 0.5);
   border-radius: 11px;
   background: transparent;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.32);
+  box-shadow: 0 6px 16px rgb(var(--shadow-rgb) / 0.2);
   overflow: hidden;
   cursor: pointer;
   transition:
@@ -2487,7 +2543,7 @@ html:lang(ja) .mono {
 
 .tweak-hex {
   position: absolute;
-  top: 72px;
+  top: calc(50% - var(--tweak-control-radius) + var(--tweak-hex-offset));
   left: 50%;
   font-family: var(--font-mono), ui-monospace, monospace;
   font-size: 0.56rem;
@@ -2502,8 +2558,8 @@ html:lang(ja) .mono {
 
 .tweak-lang {
   position: absolute;
-  top: 123px;
-  left: 54px;
+  top: 50%;
+  left: calc(50% - var(--tweak-control-radius));
   display: grid;
   place-items: center;
   width: 40px;
@@ -2513,6 +2569,7 @@ html:lang(ja) .mono {
 }
 
 .tweak-lang-toggle,
+.tweak-theme-toggle,
 .tweak-lang-option,
 .tweak-lang-arrow {
   appearance: none;
@@ -2530,24 +2587,47 @@ html:lang(ja) .mono {
     transform 180ms var(--ease);
 }
 
-.tweak-lang-toggle {
+.tweak-lang-toggle,
+.tweak-theme-toggle {
   display: grid;
   place-items: center;
   width: 40px;
   height: 40px;
   padding: 0;
   border-radius: 50%;
+  pointer-events: auto;
+}
+
+.tweak-lang-toggle {
   font-size: 0.58rem;
   letter-spacing: 0.08em;
-  pointer-events: auto;
+}
+
+.tweak-theme-toggle {
+  position: absolute;
+  top: calc(50% - var(--tweak-control-diagonal));
+  left: calc(50% - var(--tweak-control-diagonal));
+  transform: translate(-50%, -50%);
+}
+
+.tweak-theme-toggle svg {
+  width: 20px;
+  height: 20px;
 }
 
 .tweak-lang-toggle:hover,
 .tweak-lang-toggle:focus-visible,
-.tweak-lang[data-open="true"] .tweak-lang-toggle {
+.tweak-lang[data-open="true"] .tweak-lang-toggle,
+.tweak-theme-toggle:hover,
+.tweak-theme-toggle:focus-visible {
   border-color: rgb(var(--tweak-rgb) / 0.72);
   background: rgb(var(--tweak-rgb) / 0.14);
   transform: scale(1.06);
+}
+
+.tweak-theme-toggle:hover,
+.tweak-theme-toggle:focus-visible {
+  transform: translate(-50%, -50%) scale(1.06);
 }
 
 .tweak-lang-popover {
@@ -2701,7 +2781,8 @@ html[data-tweak-engaged="true"] .faq-item[open] .faq-q:hover {
   letter-spacing: -0.08em;
   white-space: nowrap;
   pointer-events: none;
-  mix-blend-mode: difference;
+  opacity: var(--giant-progress-opacity, 0.04);
+  mix-blend-mode: var(--giant-bg-blend);
   will-change: transform, opacity;
 }
 
@@ -2918,6 +2999,7 @@ html[data-tweak-engaged="true"] .faq-item[open] .faq-q:hover {
 
 [dir="rtl"] .tweak-panel,
 [dir="rtl"] .tweak-lang,
+[dir="rtl"] .tweak-theme-toggle,
 [dir="rtl"] .tweak-lang-popover {
   direction: ltr;
 }

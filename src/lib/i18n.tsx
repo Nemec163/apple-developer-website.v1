@@ -48,6 +48,8 @@ export type SiteCopy = {
   tweak: {
     label: string;
     siteTint: string;
+    switchToLightTheme: string;
+    switchToDarkTheme: string;
     languageToggle: string;
     languageSelector: string;
     previousLanguages: string;
@@ -238,6 +240,8 @@ const dictionaries: Record<"en" | "ru" | "es" | "de" | "fr", SiteCopy> = {
     tweak: {
       label: "tweak",
       siteTint: "Site tint",
+      switchToLightTheme: "Switch to light theme",
+      switchToDarkTheme: "Switch to dark theme",
       languageToggle: "Language",
       languageSelector: "Site language",
       previousLanguages: "Previous languages",
@@ -686,6 +690,8 @@ const dictionaries: Record<"en" | "ru" | "es" | "de" | "fr", SiteCopy> = {
     tweak: {
       label: "настроить",
       siteTint: "Цвет сайта",
+      switchToLightTheme: "Включить светлую тему",
+      switchToDarkTheme: "Включить темную тему",
       languageToggle: "Язык",
       languageSelector: "Язык сайта",
       previousLanguages: "Предыдущие языки",
@@ -1132,6 +1138,8 @@ const dictionaries: Record<"en" | "ru" | "es" | "de" | "fr", SiteCopy> = {
     tweak: {
       label: "ajustar",
       siteTint: "Color del sitio",
+      switchToLightTheme: "Cambiar a tema claro",
+      switchToDarkTheme: "Cambiar a tema oscuro",
       languageToggle: "Idioma",
       languageSelector: "Idioma del sitio",
       previousLanguages: "Idiomas anteriores",
@@ -1578,6 +1586,8 @@ const dictionaries: Record<"en" | "ru" | "es" | "de" | "fr", SiteCopy> = {
     tweak: {
       label: "anpassen",
       siteTint: "Farbe der Seite",
+      switchToLightTheme: "Helles Design aktivieren",
+      switchToDarkTheme: "Dunkles Design aktivieren",
       languageToggle: "Sprache",
       languageSelector: "Seitensprache",
       previousLanguages: "Vorherige Sprachen",
@@ -2024,6 +2034,8 @@ const dictionaries: Record<"en" | "ru" | "es" | "de" | "fr", SiteCopy> = {
     tweak: {
       label: "ajuster",
       siteTint: "Teinte du site",
+      switchToLightTheme: "Passer au thème clair",
+      switchToDarkTheme: "Passer au thème sombre",
       languageToggle: "Langue",
       languageSelector: "Langue du site",
       previousLanguages: "Langues précédentes",
@@ -2474,6 +2486,8 @@ const extraDictionaries: Record<Exclude<LocaleCode, keyof typeof dictionaries>, 
     tweak: {
       label: "כוונון",
       siteTint: "גוון האתר",
+      switchToLightTheme: "עבור לערכת נושא בהירה",
+      switchToDarkTheme: "עבור לערכת נושא כהה",
       languageToggle: "שפה",
       languageSelector: "שפת האתר",
       previousLanguages: "שפות קודמות",
@@ -2920,6 +2934,8 @@ const extraDictionaries: Record<Exclude<LocaleCode, keyof typeof dictionaries>, 
     tweak: {
       label: "regola",
       siteTint: "Tinta del sito",
+      switchToLightTheme: "Passa al tema chiaro",
+      switchToDarkTheme: "Passa al tema scuro",
       languageToggle: "Lingua",
       languageSelector: "Lingua del sito",
       previousLanguages: "Lingue precedenti",
@@ -3366,6 +3382,8 @@ const extraDictionaries: Record<Exclude<LocaleCode, keyof typeof dictionaries>, 
     tweak: {
       label: "调整",
       siteTint: "站点色调",
+      switchToLightTheme: "切换到浅色主题",
+      switchToDarkTheme: "切换到深色主题",
       languageToggle: "语言",
       languageSelector: "站点语言",
       previousLanguages: "上一组语言",
@@ -3810,6 +3828,8 @@ const extraDictionaries: Record<Exclude<LocaleCode, keyof typeof dictionaries>, 
     tweak: {
       label: "조정",
       siteTint: "사이트 색상",
+      switchToLightTheme: "밝은 테마로 전환",
+      switchToDarkTheme: "어두운 테마로 전환",
       languageToggle: "언어",
       languageSelector: "사이트 언어",
       previousLanguages: "이전 언어",
@@ -4254,6 +4274,8 @@ const extraDictionaries: Record<Exclude<LocaleCode, keyof typeof dictionaries>, 
     tweak: {
       label: "調整",
       siteTint: "サイトの色",
+      switchToLightTheme: "ライトテーマに切り替え",
+      switchToDarkTheme: "ダークテーマに切り替え",
       languageToggle: "言語",
       languageSelector: "サイト言語",
       previousLanguages: "前の言語",

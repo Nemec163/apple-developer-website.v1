@@ -22,6 +22,8 @@ import { CONTACT_EMAIL } from "@/lib/contact";
 import { LocaleProvider, type RichTextPart, type SiteCopy, useLocale } from "@/lib/i18n";
 
 const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
+const tweakColorEvent = "nmc:tweak-color-change";
+const tweakThemeEvent = "nmc:tweak-theme-change";
 const stackBestStorageKey = "nmc:perfect-build-best";
 const stackBaseWidth = 0.76;
 const stackMinWidth = 0.045;
@@ -250,6 +252,29 @@ function getCanvasTweakRgb() {
     .trim();
 
   return /^\d{1,3},\d{1,3},\d{1,3}$/.test(value) ? value : "245,245,240";
+}
+
+function getCanvasBackgroundStops() {
+  if (typeof window === "undefined") {
+    return ["#080808", "#0a0a0a", "#101010"] as const;
+  }
+
+  const rootStyle = getComputedStyle(document.documentElement);
+  const first = rootStyle.getPropertyValue("--canvas-bg-0").trim() || "#080808";
+  const middle = rootStyle.getPropertyValue("--canvas-bg-1").trim() || "#0a0a0a";
+  const last = rootStyle.getPropertyValue("--canvas-bg-2").trim() || "#101010";
+
+  return [first, middle, last] as const;
+}
+
+function getCanvasCompositeOperation(): GlobalCompositeOperation {
+  if (typeof window === "undefined") {
+    return "screen";
+  }
+
+  const value = getComputedStyle(document.documentElement).getPropertyValue("--canvas-composite").trim();
+
+  return value === "multiply" ? "multiply" : "screen";
 }
 
 function StudioRuntime() {
@@ -542,6 +567,8 @@ function SiteMotionBackground() {
     let smoothPointerX = pointerX;
     let smoothPointerY = pointerY;
     let tweakRgb = getCanvasTweakRgb();
+    let canvasBackgroundStops = getCanvasBackgroundStops();
+    let canvasCompositeOperation = getCanvasCompositeOperation();
 
     const resize = () => {
       dpr = Math.min(1.5, window.devicePixelRatio || 1);
@@ -568,6 +595,8 @@ function SiteMotionBackground() {
 
     const updateTweakRgb = () => {
       tweakRgb = getCanvasTweakRgb();
+      canvasBackgroundStops = getCanvasBackgroundStops();
+      canvasCompositeOperation = getCanvasCompositeOperation();
       lastRenderTime = 0;
     };
 
@@ -714,13 +743,13 @@ function SiteMotionBackground() {
       context.globalCompositeOperation = "source-over";
 
       const base = context.createLinearGradient(0, 0, width, height);
-      base.addColorStop(0, "#080808");
-      base.addColorStop(0.46, "#0a0a0a");
-      base.addColorStop(1, "#101010");
+      base.addColorStop(0, canvasBackgroundStops[0]);
+      base.addColorStop(0.46, canvasBackgroundStops[1]);
+      base.addColorStop(1, canvasBackgroundStops[2]);
       context.fillStyle = base;
       context.fillRect(0, 0, width, height);
 
-      context.globalCompositeOperation = "screen";
+      context.globalCompositeOperation = canvasCompositeOperation;
 
       const ambient = context.createRadialGradient(width * 0.78, height * 0.42, 0, width * 0.78, height * 0.42, unit * 0.8);
       ambient.addColorStop(0, tint(0.035 + heroReveal * 0.025));
@@ -895,14 +924,16 @@ function SiteMotionBackground() {
     window.addEventListener("resize", resize);
     window.addEventListener("mousemove", onPointerMove);
     window.addEventListener("storage", updateTweakRgb);
-    window.addEventListener("nmc:tweak-color-change", updateTweakRgb);
+    window.addEventListener(tweakColorEvent, updateTweakRgb);
+    window.addEventListener(tweakThemeEvent, updateTweakRgb);
     frame = window.requestAnimationFrame(render);
 
     return () => {
       window.removeEventListener("resize", resize);
       window.removeEventListener("mousemove", onPointerMove);
       window.removeEventListener("storage", updateTweakRgb);
-      window.removeEventListener("nmc:tweak-color-change", updateTweakRgb);
+      window.removeEventListener(tweakColorEvent, updateTweakRgb);
+      window.removeEventListener(tweakThemeEvent, updateTweakRgb);
       window.cancelAnimationFrame(frame);
     };
   }, [canPlayMotion]);
@@ -939,7 +970,12 @@ function GiantBackdrop() {
     <div
       className="giant-bg"
       aria-hidden="true"
-      style={{ opacity, transform: `translate3d(${x}vw, 0, 0)` }}
+      style={
+        {
+          "--giant-progress-opacity": opacity,
+          transform: `translate3d(${x}vw, 0, 0)`,
+        } as CSSProperties
+      }
     >
       <span>NMC</span>
       <span className="serif">{copy.footer.backdropSerif}</span>
